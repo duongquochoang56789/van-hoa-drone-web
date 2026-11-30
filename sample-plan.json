@@ -1,0 +1,1 @@
+{"format":"vanhoa.plan.v1","status":"ready","title":"Từ đông sang xuân","drone_count":400,"duration_s":30,"scenes":[{"asset":"snowflake","name":"Tuyết rơi cuối đông","transition_s":0,"hold_s":8},{"asset":"peach","name":"Đào hồng báo xuân","transition_s":2,"hold_s":7},{"asset":"apricot","name":"Mai vàng rực nở","transition_s":2,"hold_s":11}]}

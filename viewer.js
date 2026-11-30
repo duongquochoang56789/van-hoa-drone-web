@@ -1,0 +1,463 @@
+'use strict';
+const el=id=>document.getElementById(id),canvas=el('sky'),ctx=canvas.getContext('2d');
+let yaw=0,pitch=.06,zoom=1,focusId=null,selected=null,anchor=[.5,.5],screenDots=[];
+let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
+let showGrid=true,showTrails=false,lastAudit=null,auditToken=0;
+const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
+const programs={
+ studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ gaoking:{file:'gaoking-500.json',autoFit:true,defaultSpeed:5,title:'Siêu Nhân Gao · 500 Drone (Skybrush)',synopsis:'10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh an toàn.',shots:[]},
+ spring:{file:'spring.json',title:'Từ đông sang xuân',synopsis:'Bông tuyết cuối đông nhường chỗ cho đào hồng và mai vàng.',shots:[['Tuyết rơi cuối đông',0],['Đào hồng báo xuân',10],['Mai vàng rực nở',19]]},
+ import:{title:'Nhập JSON',synopsis:'Mở tệp hoặc dán kế hoạch vanhoa.plan.v1 hoặc dữ liệu điểm vanhoa.points.v1 để xem mô phỏng, kiểm định an toàn Skybrush và xuất tệp .skyc ngay trong trình duyệt.',shots:[]},
+ tet:{file:'tet.json',title:'Tết kết đoàn',synopsis:el('synopsis').textContent,shots:[['Cành đào',0],['Mai vàng',14],['Bánh chưng',29]]},
+ 'noel-3d':{file:'noel-3d.json',title:'Đêm sao phương Bắc · 3D',synopsis:'Sao chổi dẫn đường cho tuần lộc sải bước giữa trời đông. Khép màn, sáu cánh tuyết mở ra và xoay chậm.',shots:noelScenes},
+ 'noel-2d':{file:'noel-2d.json',title:'Đêm sao phương Bắc · 2D',synopsis:'Từ cây thông lên đèn đến tuần lộc và bông tuyết, xem từng đường nét ánh sáng ở góc chính diện.',shots:noelScenes}
+};
+const choice=new URLSearchParams(location.search).get('show');
+const programKey=Object.hasOwn(programs,choice)?choice:'tet';
+const program=programs[programKey];
+const flat=programKey==='noel-2d';
+function homeAngle(){
+ yaw=programKey==='noel-3d'?.40:0;
+ pitch=flat?0:programKey==='tet'?.06:.15;
+}
+homeAngle();
+el('title').textContent=program.title;
+document.title=program.title+' · Vân Hoa';
+el('synopsis').textContent=program.synopsis;
+el('facts').textContent='Đang tải…';
+el('clock').textContent='—';
+el('scene').textContent='';
+canvas.closest('section').setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
+document.body.classList.toggle('noel',programKey!=='tet');
+document.querySelector('[data-program="'+programKey+'"]').setAttribute('aria-current','page');
+if(flat){
+ el('angles').hidden=true;el('controlTitle').textContent='Thu phóng';
+ el('gestures').textContent='Vuốt hai ngón trên trackpad hoặc tách hai ngón trên điện thoại để phóng sát điểm sáng.';
+ canvas.setAttribute('aria-label',el('gestures').textContent);
+}
+function fmtStamp(sec){
+ const s=Math.max(0,Math.floor(sec));
+ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function fmtClock(t,dur){
+ if(dur>=120)return fmtStamp(t)+' / '+fmtStamp(dur);
+ return Math.floor(t)+' / '+dur+' s';
+}
+function setSpeed(next){
+ speed=next;
+ document.querySelectorAll('#speedGroup button').forEach(b=>{
+   b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===speed));
+ });
+}
+document.querySelectorAll('#speedGroup button').forEach(b=>{
+ b.onclick=()=>setSpeed(Number(b.dataset.speed));
+});
+function setShots(shots){
+ el('shots').replaceChildren();
+ for(const [label,sec] of shots){
+   const b=document.createElement('button'),stamp=document.createElement('small');
+   b.dataset.time=sec;b.textContent=label;stamp.textContent=fmtStamp(sec);b.append(stamp);
+   b.onclick=()=>{time=sec;play(false);resetZoom();homeAngle();draw()};el('shots').append(b);
+ }
+}
+let importBounds=null;
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function prepare(data){
+ if(data?.format!=='vanhoa.points.v1'||data.units!=='m'||data.up_axis!=='Z'||data.interpolation!=='smoothstep')throw Error('Cần JSON vanhoa.points.v1, đơn vị mét, trục Z hướng lên và nội suy smoothstep.');
+ if(!Number.isFinite(data.duration_s)||data.duration_s<=0||!Array.isArray(data.drones)||!data.drones.length)throw Error('Kiểm tra thời lượng và danh sách drone.');
+ const ids=new Set(),min=[Infinity,Infinity,Infinity],max=min.map(()=>-Infinity);
+ const prepared=data.drones.map(d=>{
+  if(!Number.isSafeInteger(d.drone_id)||d.drone_id<=0||ids.has(d.drone_id)||!Array.isArray(d.keyframes)||!d.keyframes.length)throw Error('Mỗi drone cần mã riêng và các khung tọa độ.');
+  ids.add(d.drone_id);let last=-1;
+  const keys=d.keyframes.map(k=>{
+   if(!Number.isFinite(k.time_s)||k.time_s<=last||k.time_s<0||k.time_s>data.duration_s||!/^#[0-9a-f]{6}$/i.test(k.color))throw Error('Thời gian hoặc mã màu không hợp lệ.');
+   const p=[k.x,k.y,k.z];if(!p.every(Number.isFinite))throw Error('Tọa độ phải là số hữu hạn.');
+   p.forEach((v,i)=>{min[i]=Math.min(min[i],v);max[i]=Math.max(max[i],v)});last=k.time_s;
+   return {t:k.time_s,p,c:rgb(k.color)};
+  });return {id:d.drone_id,keys};
+ });
+ let end=0;
+ if(!Array.isArray(data.scenes)||!data.scenes.length)throw Error('Thiếu bảng phân cảnh.');
+ for(const s of data.scenes){if(typeof s.name!=='string'||s.start_s!==end||!Number.isFinite(s.end_s)||s.end_s<=end)throw Error('Mốc phân cảnh phải liên tiếp.');end=s.end_s}
+ if(end!==data.duration_s)throw Error('Mốc kết phải bằng thời lượng.');
+ return {prepared,center:min.map((v,i)=>(v+max[i])/2),span:min.map((v,i)=>max[i]-v),min,max};
+}
+function frame(keys,t){
+ let lo=0,hi=keys.length-1;
+ if(t<=keys[lo].t)return keys[lo];if(t>=keys[hi].t)return keys[hi];
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(keys[mid].t<=t)lo=mid;else hi=mid}
+ const a=keys[lo],b=keys[hi],u=(t-a.t)/(b.t-a.t),s=u*u*(3-2*u);
+ return {p:a.p.map((v,i)=>v+(b.p[i]-v)*s),c:a.c.map((v,i)=>Math.round(v+(b.c[i]-v)*s))};
+}
+
+const maxZoom=256;
+const views={front:[0,0],oblique:[.48,.19],side:[Math.PI/2,0],back:[Math.PI,0],top:[0,Math.PI/2],below:[0,-Math.PI/2]};
+for(const [id,angles] of Object.entries(views)){
+  el(id).onclick=()=>{[yaw,pitch]=angles;draw()};
+}
+function orbit(dx,dy){
+  if(flat)return;
+  yaw+=dx;
+  pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+dy));
+  draw();
+}
+function resetZoom(){
+  zoom=1;focusId=null;anchor=[.5,.5];
+}
+function zoomAt(factor,x,y){
+  const next=Math.max(1,Math.min(maxZoom,zoom*factor));
+  if(next===zoom || !screenDots.length)return;
+  if(next===1){resetZoom();draw();return}
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  let target=null,best=Infinity;
+  for(const d of screenDots){
+    if(d.x<0 || d.x>w || d.y<0 || d.y>h)continue;
+    const distance=Math.hypot(d.x-x,d.y-y);
+    if(distance<=best){target=d;best=distance}
+  }
+  if(!target)return;
+  focusId=target.id;
+  if(next>=8){selected=target.id}
+  const approach=next>zoom ? zoom/next : 1;
+  anchor=[(x+(target.x-x)*approach)/w,(y+(target.y-y)*approach)/h];
+  zoom=next;draw();
+}
+function localPoint(e){
+  const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];
+}
+canvas.addEventListener('wheel',e=>{
+  if(!e.deltaY)return;
+  e.preventDefault();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
+  const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
+  zoomAt(Math.exp(-delta*(e.ctrlKey?.012:.0035)),...localPoint(e));
+},{passive:false});
+function centralZoom(factor){
+  zoomAt(factor,canvas.clientWidth*anchor[0],canvas.clientHeight*anchor[1]);
+}
+el('closer').onclick=()=>centralZoom(1.4);
+el('farther').onclick=()=>centralZoom(1/1.4);
+el('fit').onclick=()=>{resetZoom();draw()};
+el('toggleGrid').onclick=()=>{
+  showGrid=!showGrid;
+  el('toggleGrid').setAttribute('aria-pressed',String(showGrid));
+  draw();
+};
+el('toggleTrails').onclick=()=>{
+  showTrails=!showTrails;
+  el('toggleTrails').setAttribute('aria-pressed',String(showTrails));
+  draw();
+};
+const pointers=new Map();
+function pairGesture(){
+  const [[x,y],[u,v]]=Array.from(pointers.values());
+  return {x:(x+u)/2,y:(y+v)/2,gap:Math.hypot(x-u,y-v)};
+}
+canvas.onpointerdown=e=>{
+  if(e.button!==0)return;
+  pointers.set(e.pointerId,localPoint(e));canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+  const old=pointers.get(e.pointerId),pt=localPoint(e);
+  const before=pointers.size===2?pairGesture():null;
+  pointers.set(e.pointerId,pt);
+  if(before){
+    const after=pairGesture();
+    if(before.gap>2 && after.gap>2)zoomAt(after.gap/before.gap,after.x,after.y);
+  }else if(pointers.size===1){orbit((pt[0]-old[0])*.009,(pt[1]-old[1])*.009)}
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.onkeydown=e=>{
+ const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];
+ if(step){e.preventDefault();orbit(...step)}
+ if(['+','=','-','0'].includes(e.key)){
+   e.preventDefault();if(e.key==='0'){resetZoom();draw()}else centralZoom(e.key==='-'?1/1.4:1.4);
+ }
+};
+
+function projectPoint(px,py,pz,center,scale,distance){
+  const x=px-(center?.[0]??0),y=py-(center?.[1]??0),z=pz-(center?.[2]??70);
+  if(flat)return {x:x*scale,y:-z*scale,depth:0,lens:1};
+  const across=x*Math.cos(yaw)-y*Math.sin(yaw),away=x*Math.sin(yaw)+y*Math.cos(yaw);
+  const depth=away*Math.cos(pitch)-z*Math.sin(pitch),up=z*Math.cos(pitch)+away*Math.sin(pitch);
+  const lens=distance/(distance+depth);
+  return {x:across*lens*scale,y:-up*lens*scale,depth,lens};
+}
+
+function drawGroundGrid(w,h,scale,distance,center,pivotX,pivotY){
+  const span=importBounds?Math.max(60,Math.ceil(importBounds.diameter*0.48/20)*20):60;
+  const step=span>=100?25:15;
+  ctx.strokeStyle='rgba(140,180,210,0.13)';
+  ctx.lineWidth=1;
+  for(let g=-span;g<=span;g+=step){
+    const a=projectPoint(g,-span,0,center,scale,distance);
+    const b=projectPoint(g,span,0,center,scale,distance);
+    if(a.lens>0 && b.lens>0){
+      ctx.beginPath();
+      ctx.moveTo(w*anchor[0]+zoom*(a.x-pivotX),h*anchor[1]+zoom*(a.y-pivotY));
+      ctx.lineTo(w*anchor[0]+zoom*(b.x-pivotX),h*anchor[1]+zoom*(b.y-pivotY));
+      ctx.stroke();
+    }
+    const c=projectPoint(-span,g,0,center,scale,distance);
+    const d=projectPoint(span,g,0,center,scale,distance);
+    if(c.lens>0 && d.lens>0){
+      ctx.beginPath();
+      ctx.moveTo(w*anchor[0]+zoom*(c.x-pivotX),h*anchor[1]+zoom*(c.y-pivotY));
+      ctx.lineTo(w*anchor[0]+zoom*(d.x-pivotX),h*anchor[1]+zoom*(d.y-pivotY));
+      ctx.stroke();
+    }
+  }
+}
+
+function draw(){
+ if(!show)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const scale=importBounds?Math.min(w,h)*.76/importBounds.diameter:programKey==='tet'?Math.min(w*.87/82,h*.81/72):Math.min(w*.87/110,h*.83/88);
+ const center=importBounds?.center;
+ const distance=importBounds?importBounds.diameter*3:240;
+
+ const dots=tracks.map(track=>{
+   const f=frame(track.keys,time);
+   const proj=projectPoint(f.p[0],f.p[1],f.p[2],center,scale,distance);
+   let trail=null;
+   if(showTrails && time>0.1){
+     const dtT=Math.min(2.4,0.35*speed);
+     const f1=frame(track.keys,Math.max(0,time-dtT));
+     const f2=frame(track.keys,Math.max(0,time-dtT*2));
+     trail=[
+       projectPoint(f1.p[0],f1.p[1],f1.p[2],center,scale,distance),
+       projectPoint(f2.p[0],f2.p[1],f2.p[2],center,scale,distance),
+     ];
+   }
+   return {id:track.id,x:proj.x,y:proj.y,c:f.c,depth:proj.depth,lens:proj.lens,trail};
+ }).sort((a,b)=>b.depth-a.depth);
+
+ const pivot=dots.find(d=>d.id===focusId),px=pivot?.x||0,py=pivot?.y||0;
+ if(showGrid && !flat)drawGroundGrid(w,h,scale,distance,center,px,py);
+
+ for(const d of dots){
+   d.x=w*anchor[0]+zoom*(d.x-px);d.y=h*anchor[1]+zoom*(d.y-py);
+   const r=Math.max(1.3,scale*.34)*zoom**.74*d.lens;
+   if(d.x < -3*r || d.x>w+3*r || d.y< -3*r || d.y>h+3*r)continue;
+   const col=d.c.join(',');
+   if(d.trail){
+     const p1x=w*anchor[0]+zoom*(d.trail[0].x-px),p1y=h*anchor[1]+zoom*(d.trail[0].y-py);
+     const p2x=w*anchor[0]+zoom*(d.trail[1].x-px),p2y=h*anchor[1]+zoom*(d.trail[1].y-py);
+     ctx.strokeStyle='rgba('+col+',.32)';ctx.lineWidth=Math.max(1,r*0.75);
+     ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p1x,p1y);ctx.lineTo(p2x,p2y);ctx.stroke();
+   }
+   ctx.fillStyle='rgba('+col+',.12)';ctx.beginPath();ctx.arc(d.x,d.y,r*2.3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
+ }
+ screenDots=dots;el('focus').textContent=zoom>=8 && pivot?'Drone #'+pivot.id:'';
+ el('scene').textContent=(show.scenes.find(s=>time<s.end_s)||show.scenes.at(-1)).name;
+ el('clock').textContent=fmtClock(time,show.duration_s);el('time').value=time;
+ el('zoomValue').textContent=zoom.toFixed(1).replace('.',',')+'×';el('farther').disabled=zoom===1;el('closer').disabled=zoom===maxZoom;
+ for(const [id,[a,b]] of Object.entries(views))el(id).setAttribute('aria-pressed',String(Math.abs(a-yaw)<.001 && Math.abs(b-pitch)<.001));
+}
+function play(on){
+ cancelAnimationFrame(request);previous=null;playing=on;el('play').textContent=on?'Tạm dừng':time>=show.duration_s?'Phát lại':'Phát';
+ if(on){if(time>=show.duration_s)time=0;request=requestAnimationFrame(tick)}
+}
+function tick(now){
+ if(previous!==null)time=Math.min(show.duration_s,time+((now-previous)/1000)*speed);
+ previous=now;draw();if(time>=show.duration_s)play(false);else request=requestAnimationFrame(tick);
+}
+el('play').onclick=()=>{if(show)play(!playing)};
+el('time').oninput=e=>{time=Number(e.target.value);previous=null;draw()};
+
+el('share').onclick=async()=>{
+ const url=location.href;
+ try{if(navigator.share){await navigator.share({title:program.title,url});return}await navigator.clipboard.writeText(url);el('status').textContent='Đã sao chép liên kết.'}
+ catch(e){if(e.name!=='AbortError')el('status').textContent=url}
+};
+el('fullscreen').onclick=()=>{
+ const stage=canvas.closest('section');
+ if(!document.fullscreenElement)stage.requestFullscreen?.();
+ else document.exitFullscreen?.();
+};
+document.addEventListener('keydown',e=>{
+ const tag=e.target?.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas)return;
+ if(e.code==='Space'&&show){e.preventDefault();play(!playing)}
+ else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
+ else if(e.key==='f'||e.key==='F'){el('fullscreen').click()}
+});
+new ResizeObserver(draw).observe(canvas);
+document.addEventListener('visibilitychange',()=>{previous=null});
+
+let currentPlan=null;
+function safeSlug(data){
+ const title=String(data.name||data.title||'Tiet-muc');
+ return title.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,80).replace(/^-+|-+$/g,'')||'Tiet-muc';
+}
+function triggerDownload(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.download=filename;link.href=url;
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function downloadJson(data,suffix){
+ triggerDownload(new Blob([JSON.stringify(data)],{type:'application/json;charset=utf-8'}),safeSlug(data)+'-'+suffix+'.json');
+}
+el('savePoints').onclick=()=>{if(show)downloadJson(show,'toa-do')};
+el('savePlan').onclick=()=>{if(currentPlan)downloadJson(currentPlan,'ke-hoach')};
+
+el('saveSkyc').onclick=async()=>{
+ if(!show || !window.VanHoaSkybrush)return;
+ const btn=el('saveSkyc'),prev=btn.textContent;
+ btn.disabled=true;btn.textContent='Đang đóng gói .skyc…';
+ try{
+   const res=await window.VanHoaSkybrush.buildSkycFromPoints(show);
+   triggerDownload(new Blob([res.bytes],{type:'application/zip'}),safeSlug(show)+'.skyc');
+   el('status').textContent=`Đã xuất ${safeSlug(show)}.skyc (${(res.bytes.length/1024).toFixed(0)} KB · ${res.pointsPerDrone} mốc/drone). Có thể mở trực tiếp tại share.skybrush.io.`;
+ }catch(e){
+   el('status').textContent='Lỗi xuất .skyc: '+(e?.message||e);
+ }finally{
+   btn.disabled=false;btn.textContent=prev;
+ }
+};
+
+function renderSafetyChart(audit){
+ const ch=el('safetyChart');
+ const w=ch.clientWidth||900,h=150,dpr=Math.min(2,devicePixelRatio||1);
+ ch.width=Math.round(w*dpr);ch.height=Math.round(h*dpr);
+ const c=ch.getContext('2d');
+ c.setTransform(dpr,0,0,dpr,0,0);
+ c.fillStyle='#0a1218';c.fillRect(0,0,w,h);
+
+ const ts=audit.series.ts,n=ts.length,dur=ts[n-1]||1;
+ const padL=44,padR=16,padT=20,padB=22,pw=w-padL-padR,ph=h-padT-padB;
+ const yMax=Math.max(4.2,audit.limits.limVxy+1.0);
+
+ const px=t=>padL+(t/dur)*pw;
+ const py=v=>padT+(1-Math.min(yMax,Math.max(0,v))/yMax)*ph;
+
+ // Dashed limit lines (Min Euclid 2.0m, Max V_xy 8.0m/s)
+ c.setLineDash([5,4]);
+ c.strokeStyle='rgba(255,105,105,0.65)';c.lineWidth=1;
+ for(const lim of [audit.limits.rXy,audit.limits.limVxy]){
+   const y=py(lim);c.beginPath();c.moveTo(padL,y);c.lineTo(padL+pw,y);c.stroke();
+ }
+ c.setLineDash([]);
+
+ // Plot Min Euclid (cyan) & Max V_xy (gold)
+ const drawLine=(arr,col)=>{
+   c.strokeStyle=col;c.lineWidth=1.7;c.beginPath();
+   const step=Math.max(1,Math.floor(n/450));
+   for(let i=0;i<n;i+=step){
+     const x=px(ts[i]),y=py(arr[i]);
+     if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+   }
+   c.stroke();
+ };
+ drawLine(audit.series.euclidSeries,'#45d9ff');
+ drawLine(audit.series.speedSeries,'#ffd25a');
+
+ c.fillStyle='#a8c2cb';c.font='11px system-ui,sans-serif';
+ c.fillText('0m',8,padT+ph);c.fillText(yMax.toFixed(0),8,padT+10);
+ c.fillStyle='#45d9ff';c.fillText('— Khoảng cách min (≥2.0m)',padL+6,13);
+ c.fillStyle='#ffd25a';c.fillText('— Vận tốc ngang (≤8.0m/s)',padL+190,13);
+}
+
+function renderAuditReport(audit){
+ lastAudit=audit;
+ el('safetyPanel').hidden=false;
+ const badge=el('safetyBadge');
+ badge.textContent=audit.passed?'ĐẠT CHUẨN SKYBRUSH':'CẦN CHỈNH SỬA';
+ badge.className='safety-badge '+(audit.passed?'badge-pass':'badge-fail');
+
+ const cards=[
+   ['Khoảng cách Euclid min',audit.minEuclid.toFixed(2)+' m','≥ '+audit.limits.rXy.toFixed(1)+' m',audit.minEuclid>=audit.limits.rXy],
+   ['Tỉ lệ Ellipsoid (gió Z)',audit.minEllip.toFixed(2)+'×','≥ 1.00×',audit.minEllip>=1.0],
+   ['Vận tốc ngang max',audit.maxVxy.toFixed(2)+' m/s','≤ '+audit.limits.limVxy.toFixed(1)+' m/s',audit.maxVxy<=audit.limits.limVxy],
+   ['Bay lên (+Z) / Hạ (-Z)',audit.maxVup.toFixed(2)+' / '+audit.maxVdn.toFixed(2)+' m/s','≤ 3.0 / 2.0 m/s',audit.maxVup<=audit.limits.limVup&&audit.maxVdn<=audit.limits.limVdn],
+   ['Gia tốc tối đa',audit.maxAcc.toFixed(2)+' m/s²','≤ '+audit.limits.limAcc.toFixed(1)+' m/s²',audit.maxAcc<=audit.limits.limAcc],
+   ['Cất & hạ cánh (z=0)',audit.groundTakeoffLanding?'Có (z=0 m)':'Lơ lửng',audit.sampleCount+' mẫu @ '+audit.dt+'s',audit.groundTakeoffLanding],
+ ];
+ el('safetyGrid').replaceChildren(...cards.map(([lbl,val,lim,ok])=>{
+   const d=document.createElement('div');d.className='kpi-card '+(ok?'kpi-ok':'kpi-bad');
+   d.innerHTML=`<span>${lbl}</span><strong>${val}</strong><small>Chuẩn: ${lim}</small>`;
+   return d;
+ }));
+
+ const jumps=[
+   ['Tới điểm gần nhất ('+fmtStamp(audit.worstEuclidT)+')',audit.worstEuclidT],
+   ['Tới điểm nhanh nhất ('+fmtStamp(audit.worstVxyT)+')',audit.worstVxyT],
+   ['Tới gia tốc đỉnh ('+fmtStamp(audit.worstAccT)+')',audit.worstAccT],
+ ];
+ el('safetyJumps').replaceChildren(...jumps.map(([txt,sec])=>{
+   const b=document.createElement('button');b.type='button';b.textContent=txt;
+   b.onclick=()=>{time=sec;play(false);draw();el('sky').scrollIntoView({behavior:'smooth',block:'center'})};
+   return b;
+ }));
+ renderSafetyChart(audit);
+}
+
+async function runSafetyAudit(showPanel=true){
+ if(!show || !window.VanHoaSkybrush)return;
+ const token=++auditToken;
+ const btn=el('runAudit');
+ btn.disabled=true;btn.textContent='Đang kiểm định…';
+ try{
+   const res=await window.VanHoaSkybrush.auditShow(show,{
+     onProgress:pct=>{if(token===auditToken)btn.textContent=`Kiểm định (${pct}%)…`}
+   });
+   if(token!==auditToken)return;
+   if(showPanel)renderAuditReport(res);
+   else{
+     lastAudit=res;
+     el('safetyBadge').textContent=res.passed?'ĐẠT CHUẨN SKYBRUSH':'CẦN CHỈNH SỬA';
+     el('safetyBadge').className='safety-badge '+(res.passed?'badge-pass':'badge-fail');
+   }
+   btn.textContent=res.passed?'Kiểm định Skybrush ✓':'Kiểm định Skybrush !';
+ }catch(e){
+   el('status').textContent='Lỗi kiểm định: '+(e?.message||e);
+   btn.textContent='Kiểm định Skybrush';
+ }finally{
+   btn.disabled=false;
+ }
+}
+el('runAudit').onclick=()=>{
+ if(lastAudit && el('safetyPanel').hidden){renderAuditReport(lastAudit)}
+ else if(lastAudit && !el('safetyPanel').hidden){el('safetyPanel').hidden=true}
+ else{runSafetyAudit(true)}
+};
+
+function shortenSceneLabel(name){
+ return String(name||'').split(' — ')[0].trim();
+}
+
+function loadShow(data,shots,plan=null){
+ const parsed=prepare(data);
+ if(programKey==='import'||programKey==='studio'||program.autoFit){
+   importBounds={center:parsed.center,diameter:Math.max(1,Math.hypot(...parsed.span))};
+ }
+ currentPlan=plan;lastAudit=null;el('safetyPanel').hidden=true;
+ el('savePoints').disabled=false;el('saveSkyc').disabled=false;el('runAudit').disabled=false;
+ el('runAudit').textContent='Kiểm định Skybrush';
+ el('savePlan').hidden=!plan;
+
+ const resolvedShots=(shots&&shots.length)?shots:(data.scenes||[]).map(s=>[shortenSceneLabel(s.name),s.start_s]);
+ const targetSpeed=program.defaultSpeed||(data.duration_s>300?5:1);
+ setSpeed(targetSpeed);
+
+ show=data;tracks=parsed.prepared;time=0;play(false);resetZoom();homeAngle();setShots(resolvedShots);
+ el('time').max=data.duration_s;el('facts').textContent=tracks.length+' drone · '+fmtStamp(data.duration_s)+' ('+data.duration_s+'s)';
+ draw();
+
+ if(programKey==='gaoking' || programKey==='import'){
+   runSafetyAudit(programKey==='gaoking');
+ }
+}
+if(programKey==='studio'){enableStudio()}else if(programKey==='import'){
+ el('jsonForm').hidden=false;el('preview').hidden=true;el('facts').textContent='';el('share').textContent='Chia sẻ trang nhập';enableImporter();
+}else (async()=>{
+ try{loadShow(await readAsset(program.file),program.shots);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true)}
+ catch(e){el('facts').textContent='';el('status').textContent='Chưa tải được tiết mục. Hãy tải lại trang.'}
+})();
