@@ -20,9 +20,13 @@
       "badges": [
         "400 Drone (Auto-N)",
         "Skybrush Outdoor",
-        "5 Ảnh Lookbook"
+        "HDR Thực Địa"
       ],
       "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/halong/lb_00_photoreal_venue.png"
+        },
         {
           "label": "Tổng quan Auto-N (300/400/500)",
           "src": "media/halong/lb_01_00_density_test.png"
@@ -72,9 +76,13 @@
       "badges": [
         "500 Drone",
         "Skybrush Outdoor",
-        "Lookbook 3 ảnh"
+        "HDR Thực Địa"
       ],
       "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/gaoking/lb_00_photoreal_venue.png"
+        },
         {
           "label": "Chính diện 5 Siêu Thú & GaoKing",
           "src": "media/gaoking/lb_01_contact_sheet_front.png"
@@ -119,9 +127,13 @@
       "badges": [
         "500 Drone",
         "Skybrush Outdoor",
-        "Quốc tế"
+        "HDR Sông Seine"
       ],
       "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/paris/lb_00_photoreal_venue.png"
+        },
         {
           "label": "Chính diện Paris 2D",
           "src": "media/paris/lb_01_paris_front.png"
@@ -159,9 +171,13 @@
       "badges": [
         "500 Drone",
         "Skybrush Outdoor",
-        "Quốc tế"
+        "HDR Vịnh Tokyo"
       ],
       "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/tokyo/lb_00_photoreal_venue.png"
+        },
         {
           "label": "Chính diện Tokyo 2D",
           "src": "media/tokyo/lb_01_tokyo_front.png"
@@ -199,9 +215,13 @@
       "badges": [
         "500 Drone",
         "Skybrush Outdoor",
-        "Quốc tế"
+        "HDR Thực Địa"
       ],
       "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/world/lb_00_photoreal_venue.png"
+        },
         {
           "label": "Chính diện Kỳ Quan 2D",
           "src": "media/world/lb_01_world_front.png"
@@ -238,9 +258,15 @@
       "synopsis": "Từ cành đào phương Bắc, sắc xuân theo mai vàng vào Nam rồi về bên chiếc bánh chưng xanh.",
       "badges": [
         "400 Drone",
-        "Tết Nguyên Đán"
+        "Tết Nguyên Đán",
+        "HDR Thực Địa"
       ],
-      "lookbook": [],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/tet/lb_00_photoreal_venue.png"
+        }
+      ],
       "scenes": [
         "Cành đào thức giấc",
         "Đào trao sắc mai",
@@ -280,9 +306,15 @@
       "synopsis": "Sao chổi dẫn đường cho tuần lộc sải bước giữa trời đông. Khép màn, sáu cánh tuyết mở ra và xoay chậm.",
       "badges": [
         "400 Drone",
-        "3D Giáng Sinh"
+        "3D Giáng Sinh",
+        "HDR Thực Địa"
       ],
-      "lookbook": [],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/noel-3d/lb_00_photoreal_venue.png"
+        }
+      ],
       "scenes": [
         "Thông lên đèn",
         "Dải sao chổi",
@@ -322,9 +354,15 @@
       "synopsis": "Từ cây thông lên đèn đến tuần lộc và bông tuyết, xem từng đường nét ánh sáng ở góc chính diện.",
       "badges": [
         "400 Drone",
-        "2D Giáng Sinh"
+        "2D Giáng Sinh",
+        "HDR Thực Địa"
       ],
-      "lookbook": [],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/noel-2d/lb_00_photoreal_venue.png"
+        }
+      ],
       "scenes": [
         "Thông lên đèn",
         "Dải sao chổi",
@@ -364,9 +402,15 @@
       "synopsis": "Bông tuyết cuối đông nhường chỗ cho đào hồng và mai vàng.",
       "badges": [
         "400 Drone",
-        "Mẫu chuyển cảnh"
+        "Mẫu chuyển cảnh",
+        "HDR Thực Địa"
       ],
-      "lookbook": [],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/spring/lb_00_photoreal_venue.png"
+        }
+      ],
       "scenes": [
         "Tuyết rơi cuối đông",
         "Chuyển sang Đào hồng báo xuân",
