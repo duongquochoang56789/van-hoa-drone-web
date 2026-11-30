@@ -1,7 +1,66 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 9,
+  "count": 10,
   "shows": [
+    {
+      "slug": "vietnam800",
+      "title": "Tinh Hoa Việt Nam — Smart Sampler GĐ 3",
+      "subtitle": "800 Drone · Mesh/SVG/2.5D · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "vietnam-800.json",
+      "cover": "media/vietnam800/cover.jpg",
+      "droneCount": 800,
+      "durationS": 300.8,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Thử nghiệm Giai đoạn 3 (Mesh .obj / SVG / Concept 2.5D + Contour Edge Weighting + Blue Noise): Khuê Văn Các → Rồng Hoàng Kim → Trống Đồng Chim Lạc → Phượng Hoàng Lửa (800 Drone · Chuẩn Skybrush Outdoor).",
+      "badges": [
+        "800 Drone (Smart GĐ 3)",
+        "Skybrush Outdoor",
+        "HDR Thực Địa"
+      ],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/vietnam800/lb_00_photoreal_venue.jpg"
+        },
+        {
+          "label": "Nguồn .obj/.svg/.png → 800 Drone",
+          "src": "media/vietnam800/lb_01_stage3_comparison_sheet.png"
+        },
+        {
+          "label": "So sánh Độ Nét Trước / Sau GĐ 3",
+          "src": "media/vietnam800/lb_02_handcoded_vs_stage3_dragon.png"
+        },
+        {
+          "label": "Phân tích Mật độ (400 / 600 / 800)",
+          "src": "media/vietnam800/lb_03_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2D (X–Z)",
+          "src": "media/vietnam800/lb_04_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D",
+          "src": "media/vietnam800/lb_05_02_3d_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 800 Drone",
+          "src": "media/vietnam800/lb_06_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 800 Drone",
+        "Khuê Văn Các — Kiến trúc 3D (.obj)",
+        "Rồng Hoàng Kim — Concept 2.5D (.png)",
+        "Trống Đồng Chim Lạc — Vector (.svg)",
+        "Phượng Hoàng Lửa — Concept 2.5D (.png)",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "halong",
       "title": "Vịnh Hạ Long — Huyền Thoại Rồng Việt",
@@ -9,7 +68,7 @@
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "halong-400.json",
-      "cover": "media/halong/cover.png",
+      "cover": "media/halong/cover.jpg",
       "droneCount": 400,
       "durationS": 372.4,
       "sceneCount": 7,
@@ -25,7 +84,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/halong/lb_00_photoreal_venue.png"
+          "src": "media/halong/lb_00_photoreal_venue.jpg"
         },
         {
           "label": "Tổng quan Auto-N (300/400/500)",
@@ -65,7 +124,7 @@
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "gaoking-500.json",
-      "cover": "media/gaoking/cover.png",
+      "cover": "media/gaoking/cover.jpg",
       "droneCount": 500,
       "durationS": 1045.7,
       "sceneCount": 10,
@@ -81,7 +140,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/gaoking/lb_00_photoreal_venue.png"
+          "src": "media/gaoking/lb_00_photoreal_venue.jpg"
         },
         {
           "label": "Chính diện 5 Siêu Thú & GaoKing",
@@ -116,7 +175,7 @@
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "paris-500.json",
-      "cover": "media/paris/cover.png",
+      "cover": "media/paris/cover.jpg",
       "droneCount": 500,
       "durationS": 443.7,
       "sceneCount": 7,
@@ -132,7 +191,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/paris/lb_00_photoreal_venue.png"
+          "src": "media/paris/lb_00_photoreal_venue.jpg"
         },
         {
           "label": "Chính diện Paris 2D",
@@ -160,7 +219,7 @@
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "tokyo-500.json",
-      "cover": "media/tokyo/cover.png",
+      "cover": "media/tokyo/cover.jpg",
       "droneCount": 500,
       "durationS": 453.8,
       "sceneCount": 7,
@@ -176,7 +235,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/tokyo/lb_00_photoreal_venue.png"
+          "src": "media/tokyo/lb_00_photoreal_venue.jpg"
         },
         {
           "label": "Chính diện Tokyo 2D",
@@ -204,7 +263,7 @@
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "world-500.json",
-      "cover": "media/world/cover.png",
+      "cover": "media/world/cover.jpg",
       "droneCount": 500,
       "durationS": 394.0,
       "sceneCount": 7,
@@ -220,7 +279,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/world/lb_00_photoreal_venue.png"
+          "src": "media/world/lb_00_photoreal_venue.jpg"
         },
         {
           "label": "Chính diện Kỳ Quan 2D",
@@ -248,7 +307,7 @@
       "category": "cultural",
       "categoryLabel": "Văn Hóa & Lễ Hội",
       "file": "tet.json",
-      "cover": "media/tet/cover.png",
+      "cover": "media/tet/cover.jpg",
       "droneCount": 400,
       "durationS": 38.0,
       "sceneCount": 5,
@@ -264,7 +323,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/tet/lb_00_photoreal_venue.png"
+          "src": "media/tet/lb_00_photoreal_venue.jpg"
         }
       ],
       "scenes": [
@@ -296,7 +355,7 @@
       "category": "cultural",
       "categoryLabel": "Văn Hóa & Lễ Hội",
       "file": "noel-3d.json",
-      "cover": "media/noel-3d/cover.png",
+      "cover": "media/noel-3d/cover.jpg",
       "droneCount": 400,
       "durationS": 36.0,
       "sceneCount": 5,
@@ -312,7 +371,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/noel-3d/lb_00_photoreal_venue.png"
+          "src": "media/noel-3d/lb_00_photoreal_venue.jpg"
         }
       ],
       "scenes": [
@@ -344,7 +403,7 @@
       "category": "cultural",
       "categoryLabel": "Văn Hóa & Lễ Hội",
       "file": "noel-2d.json",
-      "cover": "media/noel-2d/cover.png",
+      "cover": "media/noel-2d/cover.jpg",
       "droneCount": 400,
       "durationS": 36.0,
       "sceneCount": 5,
@@ -360,7 +419,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/noel-2d/lb_00_photoreal_venue.png"
+          "src": "media/noel-2d/lb_00_photoreal_venue.jpg"
         }
       ],
       "scenes": [
@@ -392,7 +451,7 @@
       "category": "cultural",
       "categoryLabel": "Văn Hóa & Lễ Hội",
       "file": "spring.json",
-      "cover": "media/spring/cover.png",
+      "cover": "media/spring/cover.jpg",
       "droneCount": 400,
       "durationS": 30.0,
       "sceneCount": 5,
@@ -408,7 +467,7 @@
       "lookbook": [
         {
           "label": "Thực địa ban đêm (HDR)",
-          "src": "media/spring/lb_00_photoreal_venue.png"
+          "src": "media/spring/lb_00_photoreal_venue.jpg"
         }
       ],
       "scenes": [

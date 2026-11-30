@@ -5,8 +5,9 @@ let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
 let showGrid=true,showTrails=false,lastAudit=null,auditToken=0;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 9 tiết mục drone 3D, xem trước Lookbook HD từng góc máy và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 10 tiết mục drone 3D, xem trước Lookbook HD thực địa ban đêm và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ vietnam800:{file:'vietnam-800.json',autoFit:true,defaultSpeed:5,title:'Tinh Hoa Việt Nam — Smart Sampler GĐ 3 (800 Drone · Skybrush)',synopsis:'Chuyển đổi trực tiếp từ 3D Mesh (.obj), Vector (.svg) và Concept Art 2.5D bằng Contour Edge Weighting + Blue Noise Poisson Disk: Khuê Văn Các → Rồng Hoàng Kim → Trống Đồng Chim Lạc → Phượng Hoàng Lửa (800 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
  halong:{file:'halong-400.json',autoFit:true,defaultSpeed:5,title:'Vịnh Hạ Long — Huyền Thoại Rồng Việt (400 Drone · Auto-N)',synopsis:'Auto-N chọn tối ưu 400 drone · 7 cảnh chuẩn Outdoor Skybrush: Cất cánh lưới mặt đất → Hòn Trống Mái → Thuyền Buồm Cánh Nâu → Rồng Lạc Việt → Hoa Sen Vàng → Pháo Hoa Vịnh Ngọc → Hạ cánh an toàn.',shots:[]},
  gaoking:{file:'gaoking-500.json',autoFit:true,defaultSpeed:5,title:'Siêu Nhân Gao · 500 Drone (Skybrush)',synopsis:'10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh an toàn.',shots:[]},
  paris:{file:'paris-500.json',autoFit:true,defaultSpeed:5,title:'Paris — Kinh Đô Ánh Sáng (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Tháp Eiffel → Khải Hoàn Môn → Kim Tự Tháp Louvre → Khinh Khí Cầu sông Seine → Pháo Hoa Tam Sắc → Hạ cánh an toàn.',shots:[]},
@@ -461,7 +462,7 @@ function loadShow(data,shots,plan=null){
  el('time').max=data.duration_s;el('facts').textContent=tracks.length+' drone · '+fmtStamp(data.duration_s)+' ('+data.duration_s+'s)';
  draw();
 
- if(['halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
+ if(['vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
    runSafetyAudit(programKey!=='import');
  }
 }
