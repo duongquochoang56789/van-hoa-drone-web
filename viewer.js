@@ -7,6 +7,9 @@ const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
  gaoking:{file:'gaoking-500.json',autoFit:true,defaultSpeed:5,title:'Siêu Nhân Gao · 500 Drone (Skybrush)',synopsis:'10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh an toàn.',shots:[]},
+ paris:{file:'paris-500.json',autoFit:true,defaultSpeed:5,title:'Paris — Kinh Đô Ánh Sáng (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Tháp Eiffel → Khải Hoàn Môn → Kim Tự Tháp Louvre → Khinh Khí Cầu sông Seine → Pháo Hoa Tam Sắc → Hạ cánh an toàn.',shots:[]},
+ tokyo:{file:'tokyo-500.json',autoFit:true,defaultSpeed:5,title:'Tokyo — Sắc Hoa Anh Đào & Núi Phú Sĩ (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Cổng Torii → Núi Phú Sĩ & Mặt Trời mọc → Hoa Anh Đào Sakura → Cá Chép Koi → Pháo Hoa Hanabi → Hạ cánh an toàn.',shots:[]},
+ world:{file:'world-500.json',autoFit:true,defaultSpeed:5,title:'Kỳ Quan Thế Giới — World Wonders (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Nhà Hát Con Sò Sydney → Kim Tự Tháp Giza → Tượng Nữ Thần Tự Do → Địa Cầu xoay 3D → Bồ Câu Hòa Bình → Hạ cánh an toàn.',shots:[]},
  spring:{file:'spring.json',title:'Từ đông sang xuân',synopsis:'Bông tuyết cuối đông nhường chỗ cho đào hồng và mai vàng.',shots:[['Tuyết rơi cuối đông',0],['Đào hồng báo xuân',10],['Mai vàng rực nở',19]]},
  import:{title:'Nhập JSON',synopsis:'Mở tệp hoặc dán kế hoạch vanhoa.plan.v1 hoặc dữ liệu điểm vanhoa.points.v1 để xem mô phỏng, kiểm định an toàn Skybrush và xuất tệp .skyc ngay trong trình duyệt.',shots:[]},
  tet:{file:'tet.json',title:'Tết kết đoàn',synopsis:el('synopsis').textContent,shots:[['Cành đào',0],['Mai vàng',14],['Bánh chưng',29]]},
@@ -455,8 +458,8 @@ function loadShow(data,shots,plan=null){
  el('time').max=data.duration_s;el('facts').textContent=tracks.length+' drone · '+fmtStamp(data.duration_s)+' ('+data.duration_s+'s)';
  draw();
 
- if(programKey==='gaoking' || programKey==='import'){
-   runSafetyAudit(programKey==='gaoking');
+ if(['gaoking','paris','tokyo','world','import'].includes(programKey)){
+   runSafetyAudit(programKey!=='import');
  }
 }
 if(programKey==='studio'){enableStudio()}else if(programKey==='import'){
