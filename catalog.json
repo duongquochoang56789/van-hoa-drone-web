@@ -1,0 +1,393 @@
+{
+  "format": "vanhoa.catalog.v1",
+  "count": 9,
+  "shows": [
+    {
+      "slug": "halong",
+      "title": "Vịnh Hạ Long — Huyền Thoại Rồng Việt",
+      "subtitle": "400 Drone · Auto-N · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "halong-400.json",
+      "cover": "media/halong/cover.png",
+      "droneCount": 400,
+      "durationS": 372.4,
+      "sceneCount": 7,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Auto-N chọn tối ưu 400 drone · 7 cảnh chuẩn Outdoor Skybrush: Cất cánh lưới mặt đất → Hòn Trống Mái → Thuyền Buồm Cánh Nâu → Rồng Lạc Việt → Hoa Sen Vàng → Pháo Hoa Vịnh Ngọc → Hạ cánh an toàn.",
+      "badges": [
+        "400 Drone (Auto-N)",
+        "Skybrush Outdoor",
+        "5 Ảnh Lookbook"
+      ],
+      "lookbook": [
+        {
+          "label": "Tổng quan Auto-N (300/400/500)",
+          "src": "media/halong/lb_01_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2D (X–Z)",
+          "src": "media/halong/lb_02_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D",
+          "src": "media/halong/lb_03_02_3d_sheet.png"
+        },
+        {
+          "label": "Phân rã chuyển động",
+          "src": "media/halong/lb_04_03_motion_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush",
+          "src": "media/halong/lb_05_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 400 Drone",
+        "Hòn Trống Mái — Biểu tượng Hạ Long",
+        "Thuyền Buồm Cánh Nâu — Vịnh Ngọc",
+        "Rồng Lạc Việt — Huyền thoại bay lên",
+        "Hoa Sen Vàng — Tinh hoa đất Việt",
+        "Pháo Hoa Vịnh Ngọc — Hào quang kết màn",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "gaoking",
+      "title": "Siêu Nhân Gao · Bách Thú Vương",
+      "subtitle": "500 Drone · 10 Cảnh · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "gaoking-500.json",
+      "cover": "media/gaoking/cover.png",
+      "droneCount": 500,
+      "durationS": 1045.7,
+      "sceneCount": 10,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh.",
+      "badges": [
+        "500 Drone",
+        "Skybrush Outdoor",
+        "Lookbook 3 ảnh"
+      ],
+      "lookbook": [
+        {
+          "label": "Chính diện 5 Siêu Thú & GaoKing",
+          "src": "media/gaoking/lb_01_contact_sheet_front.png"
+        },
+        {
+          "label": "Góc nghiêng 3D",
+          "src": "media/gaoking/lb_02_contact_sheet_3d.png"
+        },
+        {
+          "label": "Biểu đồ kiểm định Skybrush",
+          "src": "media/gaoking/lb_03_safety_charts.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Đội hình 500 Drone rời bãi bay",
+        "Gao Lion — Sư Tử Đỏ gầm vang",
+        "Gao Eagle — Đại Bàng Vàng sải cánh",
+        "Gao Shark — Cá Mập Xanh xé sóng",
+        "Gao Bison — Bò Tót Đen húc sừng",
+        "Gao Tiger — Hổ Trắng tung vuốt",
+        "Hợp Thể Gattai — Năm luồng linh lực hội tụ",
+        "GaoKing — Bách Thú Vương giáng thế",
+        "Thiên Địa Chấn Động — Hào quang Bách Thú",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "paris",
+      "title": "Paris — Kinh Đô Ánh Sáng",
+      "subtitle": "500 Drone · 7 Cảnh · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "paris-500.json",
+      "cover": "media/paris/cover.png",
+      "droneCount": 500,
+      "durationS": 443.7,
+      "sceneCount": 7,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Tháp Eiffel → Khải Hoàn Môn → Kim Tự Tháp Louvre → Khinh Khí Cầu sông Seine → Pháo Hoa Tam Sắc → Hạ cánh an toàn.",
+      "badges": [
+        "500 Drone",
+        "Skybrush Outdoor",
+        "Quốc tế"
+      ],
+      "lookbook": [
+        {
+          "label": "Chính diện Paris 2D",
+          "src": "media/paris/lb_01_paris_front.png"
+        },
+        {
+          "label": "Góc nghiêng Paris 3D",
+          "src": "media/paris/lb_02_paris_3d.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Tháp Eiffel — Biểu tượng nước Pháp",
+        "Khải Hoàn Môn — Arc de Triomphe",
+        "Kim Tự Tháp Louvre — Pha lê ánh sáng",
+        "Khinh Khí Cầu Paris — Đêm hội sông Seine",
+        "Pháo Hoa Tam Sắc — Hào quang nước Pháp",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "tokyo",
+      "title": "Tokyo — Anh Đào & Núi Phú Sĩ",
+      "subtitle": "500 Drone · 7 Cảnh · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "tokyo-500.json",
+      "cover": "media/tokyo/cover.png",
+      "droneCount": 500,
+      "durationS": 453.8,
+      "sceneCount": 7,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Cổng Torii → Núi Phú Sĩ & Mặt Trời mọc → Hoa Anh Đào Sakura → Cá Chép Koi → Pháo Hoa Hanabi → Hạ cánh an toàn.",
+      "badges": [
+        "500 Drone",
+        "Skybrush Outdoor",
+        "Quốc tế"
+      ],
+      "lookbook": [
+        {
+          "label": "Chính diện Tokyo 2D",
+          "src": "media/tokyo/lb_01_tokyo_front.png"
+        },
+        {
+          "label": "Góc nghiêng Tokyo 3D",
+          "src": "media/tokyo/lb_02_tokyo_3d.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Cổng Torii — Thần đạo Nhật Bản",
+        "Núi Phú Sĩ — Mặt trời mọc sau đỉnh tuyết",
+        "Hoa Anh Đào — Đóa Sakura nở rộ",
+        "Cá Chép Koi — Vũ điệu vượt vũ môn",
+        "Pháo Hoa Hanabi — Đêm lễ hội Tokyo",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "world",
+      "title": "Kỳ Quan Thế Giới — World Wonders",
+      "subtitle": "500 Drone · 7 Cảnh · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "world-500.json",
+      "cover": "media/world/cover.png",
+      "droneCount": 500,
+      "durationS": 394.0,
+      "sceneCount": 7,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Nhà Hát Con Sò Sydney → Kim Tự Tháp Giza → Tượng Nữ Thần Tự Do → Địa Cầu xoay 3D → Bồ Câu Hòa Bình → Hạ cánh an toàn.",
+      "badges": [
+        "500 Drone",
+        "Skybrush Outdoor",
+        "Quốc tế"
+      ],
+      "lookbook": [
+        {
+          "label": "Chính diện Kỳ Quan 2D",
+          "src": "media/world/lb_01_world_front.png"
+        },
+        {
+          "label": "Góc nghiêng Kỳ Quan 3D",
+          "src": "media/world/lb_02_world_3d.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Nhà Hát Con Sò — Sydney Opera House",
+        "Kim Tự Tháp Giza — Bí ẩn Ai Cập cổ đại",
+        "Tượng Nữ Thần Tự Do — New York",
+        "Địa Cầu Kết Nối — Trái Đất xoay 3D",
+        "Bồ Câu Hòa Bình — Cánh chim toàn cầu",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "tet",
+      "title": "Tết Kết Đoàn",
+      "subtitle": "400 Drone · 38 Giây · Văn Hóa Việt",
+      "category": "cultural",
+      "categoryLabel": "Văn Hóa & Lễ Hội",
+      "file": "tet.json",
+      "cover": "media/tet/cover.png",
+      "droneCount": 400,
+      "durationS": 38.0,
+      "sceneCount": 5,
+      "skybrushSafe": false,
+      "defaultSpeed": 1,
+      "autoFit": false,
+      "synopsis": "Từ cành đào phương Bắc, sắc xuân theo mai vàng vào Nam rồi về bên chiếc bánh chưng xanh.",
+      "badges": [
+        "400 Drone",
+        "Tết Nguyên Đán"
+      ],
+      "lookbook": [],
+      "scenes": [
+        "Cành đào thức giấc",
+        "Đào trao sắc mai",
+        "Mai vàng nở rộ",
+        "Gói mùa xuân",
+        "Bánh chưng sum vầy"
+      ],
+      "shots": [
+        [
+          "Cành đào",
+          0
+        ],
+        [
+          "Mai vàng",
+          14
+        ],
+        [
+          "Bánh chưng",
+          29
+        ]
+      ]
+    },
+    {
+      "slug": "noel-3d",
+      "title": "Đêm Sao Phương Bắc · 3D",
+      "subtitle": "400 Drone · 36 Giây · Giáng Sinh",
+      "category": "cultural",
+      "categoryLabel": "Văn Hóa & Lễ Hội",
+      "file": "noel-3d.json",
+      "cover": "media/noel-3d/cover.png",
+      "droneCount": 400,
+      "durationS": 36.0,
+      "sceneCount": 5,
+      "skybrushSafe": false,
+      "defaultSpeed": 1,
+      "autoFit": false,
+      "synopsis": "Sao chổi dẫn đường cho tuần lộc sải bước giữa trời đông. Khép màn, sáu cánh tuyết mở ra và xoay chậm.",
+      "badges": [
+        "400 Drone",
+        "3D Giáng Sinh"
+      ],
+      "lookbook": [],
+      "scenes": [
+        "Thông lên đèn",
+        "Dải sao chổi",
+        "Tuần lộc sải bước",
+        "Kết tinh",
+        "Bông tuyết xoay"
+      ],
+      "shots": [
+        [
+          "Cây thông",
+          0
+        ],
+        [
+          "Tuần lộc",
+          12
+        ],
+        [
+          "Bông tuyết",
+          28
+        ]
+      ]
+    },
+    {
+      "slug": "noel-2d",
+      "title": "Đêm Sao Phương Bắc · 2D",
+      "subtitle": "400 Drone · 36 Giây · Chính Diện",
+      "category": "cultural",
+      "categoryLabel": "Văn Hóa & Lễ Hội",
+      "file": "noel-2d.json",
+      "cover": "media/noel-2d/cover.png",
+      "droneCount": 400,
+      "durationS": 36.0,
+      "sceneCount": 5,
+      "skybrushSafe": false,
+      "defaultSpeed": 1,
+      "autoFit": false,
+      "synopsis": "Từ cây thông lên đèn đến tuần lộc và bông tuyết, xem từng đường nét ánh sáng ở góc chính diện.",
+      "badges": [
+        "400 Drone",
+        "2D Giáng Sinh"
+      ],
+      "lookbook": [],
+      "scenes": [
+        "Thông lên đèn",
+        "Dải sao chổi",
+        "Tuần lộc sải bước",
+        "Kết tinh",
+        "Bông tuyết xoay"
+      ],
+      "shots": [
+        [
+          "Cây thông",
+          0
+        ],
+        [
+          "Tuần lộc",
+          12
+        ],
+        [
+          "Bông tuyết",
+          28
+        ]
+      ]
+    },
+    {
+      "slug": "spring",
+      "title": "Từ Đông Sang Xuân",
+      "subtitle": "400 Drone · 30 Giây · Chuyển Mùa",
+      "category": "cultural",
+      "categoryLabel": "Văn Hóa & Lễ Hội",
+      "file": "spring.json",
+      "cover": "media/spring/cover.png",
+      "droneCount": 400,
+      "durationS": 30.0,
+      "sceneCount": 5,
+      "skybrushSafe": false,
+      "defaultSpeed": 1,
+      "autoFit": false,
+      "synopsis": "Bông tuyết cuối đông nhường chỗ cho đào hồng và mai vàng.",
+      "badges": [
+        "400 Drone",
+        "Mẫu chuyển cảnh"
+      ],
+      "lookbook": [],
+      "scenes": [
+        "Tuyết rơi cuối đông",
+        "Chuyển sang Đào hồng báo xuân",
+        "Đào hồng báo xuân",
+        "Chuyển sang Mai vàng rực nở",
+        "Mai vàng rực nở"
+      ],
+      "shots": [
+        [
+          "Tuyết rơi cuối đông",
+          0
+        ],
+        [
+          "Đào hồng báo xuân",
+          10
+        ],
+        [
+          "Mai vàng rực nở",
+          19
+        ]
+      ]
+    }
+  ]
+}

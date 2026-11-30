@@ -5,19 +5,21 @@ let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
 let showGrid=true,showTrails=false,lastAudit=null,auditToken=0;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
+ gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 9 tiết mục drone 3D, xem trước Lookbook HD từng góc máy và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ halong:{file:'halong-400.json',autoFit:true,defaultSpeed:5,title:'Vịnh Hạ Long — Huyền Thoại Rồng Việt (400 Drone · Auto-N)',synopsis:'Auto-N chọn tối ưu 400 drone · 7 cảnh chuẩn Outdoor Skybrush: Cất cánh lưới mặt đất → Hòn Trống Mái → Thuyền Buồm Cánh Nâu → Rồng Lạc Việt → Hoa Sen Vàng → Pháo Hoa Vịnh Ngọc → Hạ cánh an toàn.',shots:[]},
  gaoking:{file:'gaoking-500.json',autoFit:true,defaultSpeed:5,title:'Siêu Nhân Gao · 500 Drone (Skybrush)',synopsis:'10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh an toàn.',shots:[]},
  paris:{file:'paris-500.json',autoFit:true,defaultSpeed:5,title:'Paris — Kinh Đô Ánh Sáng (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Tháp Eiffel → Khải Hoàn Môn → Kim Tự Tháp Louvre → Khinh Khí Cầu sông Seine → Pháo Hoa Tam Sắc → Hạ cánh an toàn.',shots:[]},
  tokyo:{file:'tokyo-500.json',autoFit:true,defaultSpeed:5,title:'Tokyo — Sắc Hoa Anh Đào & Núi Phú Sĩ (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Cổng Torii → Núi Phú Sĩ & Mặt Trời mọc → Hoa Anh Đào Sakura → Cá Chép Koi → Pháo Hoa Hanabi → Hạ cánh an toàn.',shots:[]},
  world:{file:'world-500.json',autoFit:true,defaultSpeed:5,title:'Kỳ Quan Thế Giới — World Wonders (500 Drone · Skybrush)',synopsis:'7 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → Nhà Hát Con Sò Sydney → Kim Tự Tháp Giza → Tượng Nữ Thần Tự Do → Địa Cầu xoay 3D → Bồ Câu Hòa Bình → Hạ cánh an toàn.',shots:[]},
  spring:{file:'spring.json',title:'Từ đông sang xuân',synopsis:'Bông tuyết cuối đông nhường chỗ cho đào hồng và mai vàng.',shots:[['Tuyết rơi cuối đông',0],['Đào hồng báo xuân',10],['Mai vàng rực nở',19]]},
  import:{title:'Nhập JSON',synopsis:'Mở tệp hoặc dán kế hoạch vanhoa.plan.v1 hoặc dữ liệu điểm vanhoa.points.v1 để xem mô phỏng, kiểm định an toàn Skybrush và xuất tệp .skyc ngay trong trình duyệt.',shots:[]},
- tet:{file:'tet.json',title:'Tết kết đoàn',synopsis:el('synopsis').textContent,shots:[['Cành đào',0],['Mai vàng',14],['Bánh chưng',29]]},
+ tet:{file:'tet.json',title:'Tết kết đoàn',synopsis:'Từ cành đào phương Bắc, sắc xuân theo mai vàng vào Nam rồi về bên chiếc bánh chưng xanh.',shots:[['Cành đào',0],['Mai vàng',14],['Bánh chưng',29]]},
  'noel-3d':{file:'noel-3d.json',title:'Đêm sao phương Bắc · 3D',synopsis:'Sao chổi dẫn đường cho tuần lộc sải bước giữa trời đông. Khép màn, sáu cánh tuyết mở ra và xoay chậm.',shots:noelScenes},
  'noel-2d':{file:'noel-2d.json',title:'Đêm sao phương Bắc · 2D',synopsis:'Từ cây thông lên đèn đến tuần lộc và bông tuyết, xem từng đường nét ánh sáng ở góc chính diện.',shots:noelScenes}
 };
 const choice=new URLSearchParams(location.search).get('show');
-const programKey=Object.hasOwn(programs,choice)?choice:'tet';
+const programKey=!choice||choice==='gallery'?'gallery':Object.hasOwn(programs,choice)?choice:'gallery';
 const program=programs[programKey];
 const flat=programKey==='noel-2d';
 function homeAngle(){
@@ -28,12 +30,13 @@ homeAngle();
 el('title').textContent=program.title;
 document.title=program.title+' · Vân Hoa';
 el('synopsis').textContent=program.synopsis;
-el('facts').textContent='Đang tải…';
+el('facts').textContent=programKey==='gallery'?'Đang tải thư viện…':'Đang tải…';
 el('clock').textContent='—';
 el('scene').textContent='';
 canvas.closest('section').setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
 document.body.classList.toggle('noel',programKey!=='tet');
-document.querySelector('[data-program="'+programKey+'"]').setAttribute('aria-current','page');
+const navActive=document.querySelector('[data-program="'+programKey+'"]');
+if(navActive)navActive.setAttribute('aria-current','page');
 if(flat){
  el('angles').hidden=true;el('controlTitle').textContent='Thu phóng';
  el('gestures').textContent='Vuốt hai ngón trên trackpad hoặc tách hai ngón trên điện thoại để phóng sát điểm sáng.';
@@ -458,13 +461,165 @@ function loadShow(data,shots,plan=null){
  el('time').max=data.duration_s;el('facts').textContent=tracks.length+' drone · '+fmtStamp(data.duration_s)+' ('+data.duration_s+'s)';
  draw();
 
- if(['gaoking','paris','tokyo','world','import'].includes(programKey)){
+ if(['halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
    runSafetyAudit(programKey!=='import');
  }
 }
-if(programKey==='studio'){enableStudio()}else if(programKey==='import'){
+
+let galleryCatalog=null,galleryFilter='all';
+
+function openLookbookModal(item,initialIdx=0){
+ if(!item?.lookbook?.length)return;
+ const modal=el('lookbookModal'),tabs=el('lbTabs'),img=el('lbImg'),cap=el('lbCap'),raw=el('lbOpenRaw'),watch=el('lbWatch3d');
+ el('lbTitle').textContent=item.title+' — Lookbook ('+item.lookbook.length+' ảnh)';
+ watch.href='?show='+item.slug;
+ watch.hidden=programKey===item.slug;
+ let activeIdx=Math.max(0,Math.min(initialIdx,item.lookbook.length-1));
+ const showSheet=idx=>{
+   activeIdx=idx;
+   const sheet=item.lookbook[idx];
+   img.src=sheet.src;
+   img.alt=item.title+' — '+sheet.label;
+   cap.textContent=sheet.label;
+   raw.href=sheet.src;
+   tabs.querySelectorAll('button').forEach((b,bi)=>b.setAttribute('aria-pressed',String(bi===idx)));
+ };
+ tabs.replaceChildren(...item.lookbook.map((sheet,idx)=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.textContent=sheet.label;
+   b.setAttribute('aria-pressed',String(idx===activeIdx));
+   b.onclick=()=>showSheet(idx);
+   return b;
+ }));
+ showSheet(activeIdx);
+ if(typeof modal.showModal==='function'){if(!modal.open)modal.showModal()}
+ else{modal.setAttribute('open','')}
+}
+el('lbClose').onclick=()=>{
+ const modal=el('lookbookModal');
+ if(typeof modal.close==='function')modal.close();else modal.removeAttribute('open');
+};
+el('lookbookModal').addEventListener('click',e=>{
+ if(e.target===el('lookbookModal'))el('lbClose').click();
+});
+
+function renderQuickShows(cat){
+ if(!cat?.shows?.length)return;
+ const nav=el('quickShows');
+ nav.replaceChildren(...cat.shows.map(item=>{
+   const a=document.createElement('a');
+   a.href='?show='+item.slug;
+   a.textContent=item.title.split(' — ')[0].split(' · ')[0];
+   if(item.slug===programKey)a.setAttribute('aria-current','page');
+   return a;
+ }));
+ nav.hidden=false;
+}
+
+function renderGallery(cat){
+ galleryCatalog=cat;
+ const allCount=cat.shows.length;
+ const sbCount=cat.shows.filter(s=>s.skybrushSafe).length;
+ const cultCount=cat.shows.filter(s=>!s.skybrushSafe).length;
+ el('facts').textContent=allCount+' tiết mục · '+sbCount+' chuẩn Skybrush';
+
+ const filterDefs=[
+   ['all','Tất cả ('+allCount+')'],
+   ['skybrush','Chuẩn Bay Skybrush ('+sbCount+')'],
+   ['cultural','Văn Hóa & Lễ Hội ('+cultCount+')'],
+ ];
+ el('galleryFilters').replaceChildren(...filterDefs.map(([key,lbl])=>{
+   const b=document.createElement('button');
+   b.type='button';b.dataset.filter=key;b.textContent=lbl;
+   b.setAttribute('aria-pressed',String(galleryFilter===key));
+   b.onclick=()=>{galleryFilter=key;renderGallery(cat)};
+   return b;
+ }));
+
+ const visible=cat.shows.filter(s=>galleryFilter==='all'||s.category===galleryFilter);
+ el('showGrid').replaceChildren(...visible.map(item=>{
+   const card=document.createElement('article');card.className='show-card';
+
+   const thumbLink=document.createElement('a');thumbLink.className='show-thumb';thumbLink.href='?show='+item.slug;
+   const img=document.createElement('img');img.src=item.cover;img.alt=item.title;img.loading='lazy';img.width=960;img.height=540;
+   const catPill=document.createElement('span');
+   catPill.className='thumb-pill '+(item.skybrushSafe?'pill-sky':'pill-cult');
+   catPill.textContent=item.skybrushSafe?'Skybrush Safe':'Nghệ thuật';
+   const metaPill=document.createElement('span');
+   metaPill.className='thumb-meta';
+   metaPill.textContent=item.droneCount+' drone · '+fmtStamp(item.durationS);
+   thumbLink.append(img,catPill,metaPill);
+
+   const body=document.createElement('div');body.className='show-body';
+   const h2=document.createElement('h2');h2.textContent=item.title;
+   const sub=document.createElement('p');sub.className='show-sub';sub.textContent=item.subtitle;
+   const desc=document.createElement('p');desc.className='show-desc';desc.textContent=item.synopsis;
+
+   const badges=document.createElement('div');badges.className='show-badges';
+   for(const btxt of (item.badges||[])){
+     const s=document.createElement('span');s.textContent=btxt;badges.append(s);
+   }
+
+   const actions=document.createElement('div');actions.className='show-actions';
+   const playA=document.createElement('a');playA.className='btn-primary';playA.href='?show='+item.slug;playA.textContent='Xem 3D Live ▶';
+   actions.append(playA);
+   if(item.lookbook?.length){
+     const lbBtn=document.createElement('button');lbBtn.type='button';lbBtn.className='btn-secondary';
+     lbBtn.textContent='Xem Lookbook ('+item.lookbook.length+')';
+     lbBtn.onclick=()=>openLookbookModal(item,0);
+     actions.append(lbBtn);
+   }
+
+   body.append(h2,sub,desc,badges,actions);
+   card.append(thumbLink,body);
+   return card;
+ }));
+}
+
+async function initCatalogFeatures(){
+ try{
+   const cat=await readAsset('catalog.json');
+   galleryCatalog=cat;
+   if(programKey==='gallery'){
+     renderGallery(cat);
+     return;
+   }
+   renderQuickShows(cat);
+   const currentItem=cat.shows.find(s=>s.slug===programKey);
+   if(currentItem?.lookbook?.length){
+     const lbBtn=el('openLookbook');
+     lbBtn.hidden=false;
+     lbBtn.textContent='Xem Lookbook ('+currentItem.lookbook.length+')';
+     lbBtn.onclick=()=>openLookbookModal(currentItem,0);
+   }
+ }catch(e){
+   if(programKey==='gallery'){
+     el('facts').textContent='';
+     el('status').textContent='Chưa tải được thư viện catalog.json. Hãy tải lại trang.';
+   }
+ }
+}
+
+if(programKey==='gallery'){
+ el('preview').hidden=true;
+ el('galleryView').hidden=false;
+ initCatalogFeatures();
+}else if(programKey==='studio'){
+ initCatalogFeatures();
+ enableStudio();
+}else if(programKey==='import'){
+ initCatalogFeatures();
  el('jsonForm').hidden=false;el('preview').hidden=true;el('facts').textContent='';el('share').textContent='Chia sẻ trang nhập';enableImporter();
-}else (async()=>{
- try{loadShow(await readAsset(program.file),program.shots);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true)}
- catch(e){el('facts').textContent='';el('status').textContent='Chưa tải được tiết mục. Hãy tải lại trang.'}
-})();
+}else{
+ initCatalogFeatures();
+ (async()=>{
+   try{
+     const itemShots=(program.shots&&program.shots.length)?program.shots:undefined;
+     loadShow(await readAsset(program.file),itemShots);
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
+   }catch(e){
+     el('facts').textContent='';el('status').textContent='Chưa tải được tiết mục. Hãy tải lại trang.';
+   }
+ })();
+}
