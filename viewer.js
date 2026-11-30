@@ -325,7 +325,9 @@ el('saveSkyc').onclick=async()=>{
 
 function renderSafetyChart(audit){
  const ch=el('safetyChart');
- const w=ch.clientWidth||900,h=150,dpr=Math.min(2,devicePixelRatio||1);
+ const box=ch.getBoundingClientRect();
+ const w=Math.max(300,Math.round(box.width||(ch.parentElement?ch.parentElement.clientWidth-32:900)));
+ const h=150,dpr=Math.min(2,devicePixelRatio||1);
  ch.width=Math.round(w*dpr);ch.height=Math.round(h*dpr);
  const c=ch.getContext('2d');
  c.setTransform(dpr,0,0,dpr,0,0);
@@ -397,7 +399,9 @@ function renderAuditReport(audit){
    return b;
  }));
  renderSafetyChart(audit);
+ requestAnimationFrame(()=>{if(lastAudit && !el('safetyPanel').hidden)renderSafetyChart(lastAudit)});
 }
+new ResizeObserver(()=>{if(lastAudit && !el('safetyPanel').hidden)renderSafetyChart(lastAudit)}).observe(el('safetyChart'));
 
 async function runSafetyAudit(showPanel=true){
  if(!show || !window.VanHoaSkybrush)return;
