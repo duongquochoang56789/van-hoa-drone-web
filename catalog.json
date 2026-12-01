@@ -177,22 +177,22 @@
     },
     {
       "slug": "gaoking",
-      "title": "Siêu Nhân Gao · Bách Thú Vương",
-      "subtitle": "500 Drone · 10 Cảnh · Chuẩn Skybrush",
+      "title": "Siêu Nhân Gao · Bách Thú Vương 2.5D",
+      "subtitle": "500 Drone · 8 Cảnh · Chuẩn 2.5D Skybrush",
       "category": "skybrush",
       "categoryLabel": "Chuẩn Bay Skybrush",
       "file": "gaoking-500.json",
       "cover": "media/gaoking/cover.jpg",
       "backplate": "media/backplates/festival_waterfront_night.jpg",
       "droneCount": 500,
-      "durationS": 1045.7,
-      "sceneCount": 10,
+      "durationS": 394.9,
+      "sceneCount": 8,
       "skybrushSafe": true,
       "defaultSpeed": 5,
       "autoFit": true,
-      "synopsis": "10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh.",
+      "synopsis": "Nâng cấp toàn diện chuẩn 2.5D bằng Smart Sampler Blue-Noise (500 Drone): Cất cánh → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể GaoKing cầm Kiếm Cá Mập sắc nét → Hạ cánh an toàn Skybrush.",
       "badges": [
-        "500 Drone",
+        "500 Drone (2.5D mới)",
         "Skybrush Outdoor",
         "HDR Thực Địa"
       ],
@@ -202,28 +202,34 @@
           "src": "media/gaoking/lb_00_photoreal_venue.jpg"
         },
         {
-          "label": "Chính diện 5 Siêu Thú & GaoKing",
-          "src": "media/gaoking/lb_01_contact_sheet_front.png"
+          "label": "So sánh 3D cũ vs 2.5D mới",
+          "src": "media/gaoking/lb_01_old_3d_vs_new_25d_gaoking.png"
         },
         {
-          "label": "Góc nghiêng 3D",
-          "src": "media/gaoking/lb_02_contact_sheet_3d.png"
+          "label": "Concept → 500 Drone 2.5D (6 Siêu Thú)",
+          "src": "media/gaoking/lb_02_gaoking_25d_pipeline_sheet.png"
         },
         {
-          "label": "Biểu đồ kiểm định Skybrush",
-          "src": "media/gaoking/lb_03_safety_charts.png"
+          "label": "Phân tích mật độ 2.5D (400/500/600)",
+          "src": "media/gaoking/lb_03_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2.5D (X–Z)",
+          "src": "media/gaoking/lb_04_01_front_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush",
+          "src": "media/gaoking/lb_05_04_skybrush_audit.png"
         }
       ],
       "scenes": [
-        "Cất Cánh — Đội hình 500 Drone rời bãi bay",
-        "Gao Lion — Sư Tử Đỏ gầm vang",
-        "Gao Eagle — Đại Bàng Vàng sải cánh",
-        "Gao Shark — Cá Mập Xanh xé sóng",
-        "Gao Bison — Bò Tót Đen húc sừng",
-        "Gao Tiger — Hổ Trắng tung vuốt",
-        "Hợp Thể Gattai — Năm luồng linh lực hội tụ",
-        "GaoKing — Bách Thú Vương giáng thế",
-        "Thiên Địa Chấn Động — Hào quang Bách Thú",
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Gao Lion — Sư Tử Đỏ 2.5D",
+        "Gao Eagle — Đại Bàng Vàng 2.5D",
+        "Gao Shark — Cá Mập Xanh 2.5D",
+        "Gao Bison — Bò Tót Giáp Vàng 2.5D",
+        "Gao Tiger — Hổ Trắng 2.5D",
+        "GaoKing — Bách Thú Vương 2.5D",
         "Hạ Cánh — Trở về bãi đáp an toàn"
       ]
     },
