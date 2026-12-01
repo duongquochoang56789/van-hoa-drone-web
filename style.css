@@ -87,6 +87,9 @@ body.noel .intro h1{color:#e9efdb}body.noel .transport>button{background:#c1e7d1
 .stage:fullscreen .stage-gl{height:100vh;max-height:none}
 .caption{z-index:2}
 .render-badge{position:absolute;top:10px;right:12px;z-index:2;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(7,13,24,.74);color:var(--peach);border:1px solid rgba(174,232,203,.32);backdrop-filter:blur(6px);pointer-events:none}
-.stage-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
-.stage-modes button{font-size:12.5px;padding:5px 12px;border-radius:999px}
+.stage-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.stage-modes{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.stage-modes button,.neon-toggle{font-size:12.5px;padding:5px 12px;border-radius:999px}
 .stage-modes button[aria-pressed="true"]{background:var(--peach);color:#0e201f;border-color:var(--peach);font-weight:600}
+.neon-toggle[aria-pressed="true"]{background:rgba(174,232,203,.18);color:var(--peach);border-color:var(--peach);font-weight:600}
+.neon-toggle[aria-pressed="false"]{background:transparent;color:var(--muted);border-color:var(--edge)}

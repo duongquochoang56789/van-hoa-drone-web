@@ -2,7 +2,7 @@
 const el=id=>document.getElementById(id),canvas=el('sky'),ctx=canvas.getContext('2d'),glHost=el('skyGlHost'),stageBox=canvas.closest('section');
 let yaw=0,pitch=.06,zoom=1,focusId=null,selected=null,anchor=[.5,.5],screenDots=[];
 let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
-let showGrid=true,showTrails=false,lastAudit=null,auditToken=0;
+let showGrid=true,showTrails=false,showNeon=new URLSearchParams(location.search).get('neon')!=='0',lastAudit=null,auditToken=0;
 let stageMode='bay',audienceMode=false,glStage=null,glReady=false,glFailed=false,glIdleReq=0;
 const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
@@ -57,13 +57,18 @@ function getBackplateUrl(){
  return ({halong:'media/backplates/halong_bay_night.jpg',paris:'media/backplates/paris_seine_night.jpg',tokyo:'media/backplates/tokyo_bay_night.jpg'}[programKey]||'media/backplates/festival_waterfront_night.jpg');
 }
 function syncModeUi(){
- const modesBar=el('stageModes'),badge=el('renderBadge');
+ const toolbar=el('stageToolbar'),modesBar=el('stageModes'),neonBtn=el('toggleNeon'),badge=el('renderBadge');
+ if(toolbar)toolbar.hidden=programKey==='gallery';
  if(modesBar){
-   modesBar.hidden=flat||programKey==='gallery';
-   modesBar.querySelectorAll('button').forEach(b=>{
+   modesBar.hidden=flat;
+   modesBar.querySelectorAll('button[data-mode]').forEach(b=>{
      b.setAttribute('aria-pressed',String(b.dataset.mode===stageMode));
      if(glFailed&&b.dataset.mode!=='2d')b.disabled=true;
    });
+ }
+ if(neonBtn){
+   neonBtn.setAttribute('aria-pressed',String(showNeon));
+   neonBtn.textContent=showNeon?'Hiệu ứng Neon: Bật':'Hiệu ứng Neon: Tắt';
  }
  const useGl=usingWebGL();
  glHost.hidden=!useGl;
@@ -71,13 +76,20 @@ function syncModeUi(){
  if(useGl){
    glStage.setMode(stageMode,getBackplateUrl());
    glStage.setShowGrid(showGrid);
+   glStage.setNeon(showNeon);
    glStage.resize();
  }
  if(badge){
-   if(flat){badge.hidden=true}
-   else{
+   if(flat){
+     badge.hidden=showNeon;
+     if(!showNeon)badge.textContent='Canvas 2D · Tắt Neon';
+   }else{
      badge.hidden=false;
-     badge.textContent=useGl?(stageMode==='bay'?'WebGL HDR · Bờ Vịnh':stageMode==='tech'?'WebGL · Kỹ Thuật z=0':'WebGL · Thực Địa'):'Canvas 2D';
+     if(useGl){
+       badge.textContent=stageMode==='bay'?(showNeon?'WebGL HDR · Bờ Vịnh':'WebGL Sắc Nét · Bờ Vịnh'):stageMode==='tech'?(showNeon?'WebGL · Kỹ Thuật z=0':'WebGL Sắc Nét · z=0'):(showNeon?'WebGL · Thực Địa':'WebGL Sắc Nét · Thực Địa');
+     }else{
+       badge.textContent=showNeon?'Canvas 2D':'Canvas 2D · Tắt Neon';
+     }
    }
  }
 }
@@ -92,7 +104,7 @@ function ensureIdleLoop(){
  };
  glIdleReq=requestAnimationFrame(step);
 }
-document.querySelectorAll('#stageModes button').forEach(b=>{
+document.querySelectorAll('#stageModes button[data-mode]').forEach(b=>{
  b.onclick=()=>{
    const m=b.dataset.mode;
    if(glFailed&&m!=='2d')return;
@@ -102,6 +114,14 @@ document.querySelectorAll('#stageModes button').forEach(b=>{
    ensureIdleLoop();
  };
 });
+if(el('toggleNeon')){
+ el('toggleNeon').onclick=()=>{
+   showNeon=!showNeon;
+   syncModeUi();
+   draw();
+   ensureIdleLoop();
+ };
+}
 function fmtStamp(sec){
  const s=Math.max(0,Math.floor(sec));
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -372,7 +392,7 @@ function draw(){
      ctx.strokeStyle='rgba('+col+',.32)';ctx.lineWidth=Math.max(1,r*0.75);
      ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p1x,p1y);ctx.lineTo(p2x,p2y);ctx.stroke();
    }
-   ctx.fillStyle='rgba('+col+',.12)';ctx.beginPath();ctx.arc(d.x,d.y,r*2.3,0,Math.PI*2);ctx.fill();
+   if(showNeon){ctx.fillStyle='rgba('+col+',.12)';ctx.beginPath();ctx.arc(d.x,d.y,r*2.3,0,Math.PI*2);ctx.fill();}
    ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
  }
  screenDots=dots;el('focus').textContent=zoom>=8 && pivot?'Drone #'+pivot.id:'';
@@ -402,6 +422,7 @@ document.addEventListener('keydown',e=>{
  const tag=e.target?.tagName;
  if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas||e.target===glHost)return;
  if(e.code==='Space'&&show){e.preventDefault();play(!playing)}
+ else if(e.key==='n'||e.key==='N'){el('toggleNeon')?.click()}
  else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
  else if(e.key==='f'||e.key==='F'){el('fullscreen').click()}
 });
