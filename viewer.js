@@ -8,8 +8,9 @@ const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 10 tiết mục drone 3D, xem trước Lookbook HD thực địa ban đêm và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 11 tiết mục drone 2.5D/3D, xem Lookbook HDR thực địa và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ halloween:{file:'halloween-500.json',autoFit:true,defaultSpeed:5,title:'Đêm Hội Halloween 2.5D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn 2.5D nổi khối bằng Smart Sampler Blue-Noise: Bí Ngô Jack-o’-Lantern → Phù Thủy Cưỡi Chổi → Lâu Đài Ma & Đàn Dơi → Đầu Lâu Hồn Ma (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
  vietnam800:{file:'vietnam-800.json',autoFit:true,defaultSpeed:5,title:'Tinh Hoa Việt Nam — Smart Sampler GĐ 3 (800 Drone · Skybrush)',synopsis:'Chuyển đổi trực tiếp từ 3D Mesh (.obj), Vector (.svg) và Concept Art 2.5D bằng Contour Edge Weighting + Blue Noise Poisson Disk: Khuê Văn Các → Rồng Hoàng Kim → Trống Đồng Chim Lạc → Phượng Hoàng Lửa (800 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
  halong:{file:'halong-400.json',autoFit:true,defaultSpeed:5,title:'Vịnh Hạ Long — Huyền Thoại Rồng Việt (400 Drone · Auto-N)',synopsis:'Auto-N chọn tối ưu 400 drone · 7 cảnh chuẩn Outdoor Skybrush: Cất cánh lưới mặt đất → Hòn Trống Mái → Thuyền Buồm Cánh Nâu → Rồng Lạc Việt → Hoa Sen Vàng → Pháo Hoa Vịnh Ngọc → Hạ cánh an toàn.',shots:[]},
  gaoking:{file:'gaoking-500.json',autoFit:true,defaultSpeed:5,title:'Siêu Nhân Gao · 500 Drone (Skybrush)',synopsis:'10 cảnh chuẩn an toàn bay ngoài trời: Cất cánh lưới mặt đất → 5 Siêu Thú (Sư Tử, Đại Bàng, Cá Mập, Bò Tót, Hổ Trắng) → Hợp thể Gattai → GaoKing vung Kiếm Cá Mập → Huy hiệu Bách Thú → Hạ cánh an toàn.',shots:[]},
@@ -583,7 +584,7 @@ function loadShow(data,shots,plan=null){
  ensureIdleLoop();
  requestAnimationFrame(()=>{syncModeUi();draw();ensureIdleLoop()});
 
- if(['vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
+ if(['halloween','vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
    runSafetyAudit(programKey!=='import');
  }
 }

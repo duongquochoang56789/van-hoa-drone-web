@@ -1,7 +1,63 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 10,
+  "count": 11,
   "shows": [
+    {
+      "slug": "halloween",
+      "title": "Đêm Hội Halloween 2.5D",
+      "subtitle": "500 Drone · Chuẩn 2.5D Sắc Nét · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "halloween-500.json",
+      "cover": "media/halloween/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 500,
+      "durationS": 277.3,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Thiết kế theo chuẩn 2.5D nổi khối bằng Smart Sampler (Blue-Noise 500 Drone): Bí Ngô Jack-o'-Lantern → Phù Thủy Cưỡi Chổi → Lâu Đài Ma & Đàn Dơi → Đầu Lâu Hồn Ma → Hạ cánh an toàn Skybrush.",
+      "badges": [
+        "500 Drone (2.5D)",
+        "Skybrush Outdoor",
+        "HDR Thực Địa"
+      ],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/halloween/lb_00_photoreal_venue.jpg"
+        },
+        {
+          "label": "Concept → 500 Drone 2.5D",
+          "src": "media/halloween/lb_01_halloween_25d_pipeline_sheet.png"
+        },
+        {
+          "label": "So sánh mật độ 2.5D (400/500/600)",
+          "src": "media/halloween/lb_02_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2.5D (X–Z)",
+          "src": "media/halloween/lb_03_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 2.5D",
+          "src": "media/halloween/lb_04_02_3d_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush",
+          "src": "media/halloween/lb_05_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Bí Ngô Jack-o'-Lantern — 2.5D",
+        "Phù Thủy Cưỡi Chổi — 2.5D",
+        "Lâu Đài Ma & Đàn Dơi — 2.5D",
+        "Đầu Lâu Hồn Ma — 2.5D",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "vietnam800",
       "title": "Tinh Hoa Việt Nam — Smart Sampler GĐ 3",
