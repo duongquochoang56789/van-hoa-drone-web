@@ -1,8 +1,11 @@
 'use strict';
-const el=id=>document.getElementById(id),canvas=el('sky'),ctx=canvas.getContext('2d');
+const el=id=>document.getElementById(id),canvas=el('sky'),ctx=canvas.getContext('2d'),glHost=el('skyGlHost'),stageBox=canvas.closest('section');
 let yaw=0,pitch=.06,zoom=1,focusId=null,selected=null,anchor=[.5,.5],screenDots=[];
 let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
 let showGrid=true,showTrails=false,lastAudit=null,auditToken=0;
+let stageMode='bay',audienceMode=false,glStage=null,glReady=false,glFailed=false,glIdleReq=0;
+const glStartTime=performance.now();
+let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
  gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 10 tiết mục drone 3D, xem trước Lookbook HD thực địa ban đêm và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
@@ -26,6 +29,8 @@ const flat=programKey==='noel-2d';
 function homeAngle(){
  yaw=programKey==='noel-3d'?.40:0;
  pitch=flat?0:programKey==='tet'?.06:.15;
+ audienceMode=false;
+ if(el('audience'))el('audience').setAttribute('aria-pressed','false');
 }
 homeAngle();
 el('title').textContent=program.title;
@@ -34,15 +39,68 @@ el('synopsis').textContent=program.synopsis;
 el('facts').textContent=programKey==='gallery'?'Đang tải thư viện…':'Đang tải…';
 el('clock').textContent='—';
 el('scene').textContent='';
-canvas.closest('section').setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
+stageBox.setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
 document.body.classList.toggle('noel',programKey!=='tet');
 const navActive=document.querySelector('[data-program="'+programKey+'"]');
 if(navActive)navActive.setAttribute('aria-current','page');
 if(flat){
+ stageMode='2d';
  el('angles').hidden=true;el('controlTitle').textContent='Thu phóng';
  el('gestures').textContent='Vuốt hai ngón trên trackpad hoặc tách hai ngón trên điện thoại để phóng sát điểm sáng.';
  canvas.setAttribute('aria-label',el('gestures').textContent);
 }
+function usingWebGL(){return !flat&&glReady&&stageMode!=='2d'}
+function getBackplateUrl(){
+ const item=galleryCatalog?.shows?.find(s=>s.slug===programKey);
+ if(item?.backplate)return item.backplate;
+ return ({halong:'media/backplates/halong_bay_night.jpg',paris:'media/backplates/paris_seine_night.jpg',tokyo:'media/backplates/tokyo_bay_night.jpg'}[programKey]||'media/backplates/festival_waterfront_night.jpg');
+}
+function syncModeUi(){
+ const modesBar=el('stageModes'),badge=el('renderBadge');
+ if(modesBar){
+   modesBar.hidden=flat||programKey==='gallery';
+   modesBar.querySelectorAll('button').forEach(b=>{
+     b.setAttribute('aria-pressed',String(b.dataset.mode===stageMode));
+     if(glFailed&&b.dataset.mode!=='2d')b.disabled=true;
+   });
+ }
+ const useGl=usingWebGL();
+ glHost.hidden=!useGl;
+ canvas.hidden=useGl;
+ if(useGl){
+   glStage.setMode(stageMode,getBackplateUrl());
+   glStage.setShowGrid(showGrid);
+   glStage.resize();
+ }
+ if(badge){
+   if(flat){badge.hidden=true}
+   else{
+     badge.hidden=false;
+     badge.textContent=useGl?(stageMode==='bay'?'WebGL HDR · Bờ Vịnh':stageMode==='tech'?'WebGL · Kỹ Thuật z=0':'WebGL · Thực Địa'):'Canvas 2D';
+   }
+ }
+}
+function stopIdleLoop(){if(glIdleReq){cancelAnimationFrame(glIdleReq);glIdleReq=0}}
+function ensureIdleLoop(){
+ if(playing||el('preview').hidden||!usingWebGL()||stageMode!=='bay')return stopIdleLoop();
+ if(glIdleReq)return;
+ const step=now=>{
+   if(playing||el('preview').hidden||!usingWebGL()||stageMode!=='bay'){glIdleReq=0;return}
+   glStage.render((now-glStartTime)*0.001);
+   glIdleReq=requestAnimationFrame(step);
+ };
+ glIdleReq=requestAnimationFrame(step);
+}
+document.querySelectorAll('#stageModes button').forEach(b=>{
+ b.onclick=()=>{
+   const m=b.dataset.mode;
+   if(glFailed&&m!=='2d')return;
+   stageMode=m;
+   syncModeUi();
+   draw();
+   ensureIdleLoop();
+ };
+});
 function fmtStamp(sec){
  const s=Math.max(0,Math.floor(sec));
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -101,7 +159,15 @@ function frame(keys,t){
 const maxZoom=256;
 const views={front:[0,0],oblique:[.48,.19],side:[Math.PI/2,0],back:[Math.PI,0],top:[0,Math.PI/2],below:[0,-Math.PI/2]};
 for(const [id,angles] of Object.entries(views)){
-  el(id).onclick=()=>{[yaw,pitch]=angles;draw()};
+  el(id).onclick=()=>{audienceMode=false;[yaw,pitch]=angles;draw()};
+}
+if(el('audience')){
+  el('audience').onclick=()=>{
+    audienceMode=!audienceMode;
+    resetZoom();
+    if(audienceMode){yaw=0;pitch=.06}else homeAngle();
+    draw();
+  };
 }
 function orbit(dx,dy){
   if(flat)return;
@@ -110,11 +176,19 @@ function orbit(dx,dy){
   draw();
 }
 function resetZoom(){
-  zoom=1;focusId=null;anchor=[.5,.5];
+  zoom=1;focusId=null;glPickIdx=-1;anchor=[.5,.5];
 }
 function zoomAt(factor,x,y){
-  const next=Math.max(1,Math.min(maxZoom,zoom*factor));
-  if(next===zoom || !screenDots.length)return;
+  const minZ=usingWebGL()?0.55:1;
+  const next=Math.max(minZ,Math.min(maxZoom,zoom*factor));
+  if(next===zoom)return;
+  if(usingWebGL()){
+    zoom=next;
+    glPickIdx=(zoom>=3 && glStage)?glStage.pickDroneAt(x,y):-1;
+    draw();
+    return;
+  }
+  if(!screenDots.length)return;
   if(next===1){resetZoom();draw();return}
   const w=canvas.clientWidth,h=canvas.clientHeight;
   let target=null,best=Infinity;
@@ -131,17 +205,17 @@ function zoomAt(factor,x,y){
   zoom=next;draw();
 }
 function localPoint(e){
-  const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];
+  const box=stageBox.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];
 }
-canvas.addEventListener('wheel',e=>{
+stageBox.addEventListener('wheel',e=>{
   if(!e.deltaY)return;
   e.preventDefault();
-  const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
+  const unit=e.deltaMode===1?16:e.deltaMode===2?stageBox.clientHeight:1;
   const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
   zoomAt(Math.exp(-delta*(e.ctrlKey?.012:.0035)),...localPoint(e));
 },{passive:false});
 function centralZoom(factor){
-  zoomAt(factor,canvas.clientWidth*anchor[0],canvas.clientHeight*anchor[1]);
+  zoomAt(factor,stageBox.clientWidth*anchor[0],stageBox.clientHeight*anchor[1]);
 }
 el('closer').onclick=()=>centralZoom(1.4);
 el('farther').onclick=()=>centralZoom(1/1.4);
@@ -149,6 +223,7 @@ el('fit').onclick=()=>{resetZoom();draw()};
 el('toggleGrid').onclick=()=>{
   showGrid=!showGrid;
   el('toggleGrid').setAttribute('aria-pressed',String(showGrid));
+  if(glStage)glStage.setShowGrid(showGrid);
   draw();
 };
 el('toggleTrails').onclick=()=>{
@@ -161,11 +236,11 @@ function pairGesture(){
   const [[x,y],[u,v]]=Array.from(pointers.values());
   return {x:(x+u)/2,y:(y+v)/2,gap:Math.hypot(x-u,y-v)};
 }
-canvas.onpointerdown=e=>{
+stageBox.onpointerdown=e=>{
   if(e.button!==0)return;
-  pointers.set(e.pointerId,localPoint(e));canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,localPoint(e));stageBox.setPointerCapture(e.pointerId);
 };
-canvas.onpointermove=e=>{
+stageBox.onpointermove=e=>{
   if(!pointers.has(e.pointerId))return;
   const old=pointers.get(e.pointerId),pt=localPoint(e);
   const before=pointers.size===2?pairGesture():null;
@@ -175,8 +250,8 @@ canvas.onpointermove=e=>{
     if(before.gap>2 && after.gap>2)zoomAt(after.gap/before.gap,after.x,after.y);
   }else if(pointers.size===1){orbit((pt[0]-old[0])*.009,(pt[1]-old[1])*.009)}
 };
-canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.onkeydown=e=>{
+stageBox.onlostpointercapture=stageBox.onpointerup=stageBox.onpointercancel=e=>pointers.delete(e.pointerId);
+stageBox.onkeydown=e=>{
  const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];
  if(step){e.preventDefault();orbit(...step)}
  if(['+','=','-','0'].includes(e.key)){
@@ -220,6 +295,45 @@ function drawGroundGrid(w,h,scale,distance,center,pivotX,pivotY){
 
 function draw(){
  if(!show)return;
+ el('scene').textContent=(show.scenes.find(s=>time<s.end_s)||show.scenes.at(-1)).name;
+ el('clock').textContent=fmtClock(time,show.duration_s);el('time').value=time;
+ el('zoomValue').textContent=zoom.toFixed(1).replace('.',',')+'×';el('farther').disabled=zoom<=(usingWebGL()?0.56:1.0);el('closer').disabled=zoom===maxZoom;
+ for(const [id,[a,b]] of Object.entries(views))el(id).setAttribute('aria-pressed',String(!audienceMode&&Math.abs(a-yaw)<.001&&Math.abs(b-pitch)<.001));
+ if(el('audience'))el('audience').setAttribute('aria-pressed',String(audienceMode));
+
+ if(usingWebGL() && glPosBuf && glColBuf){
+   const n=tracks.length;
+   let tVerts=0;
+   const doTrails=showTrails && time>0.1;
+   const dtT=doTrails?Math.min(2.4,0.35*speed):0;
+   for(let i=0;i<n;i++){
+     const f=frame(tracks[i].keys,time);
+     const i3=i*3;
+     glPosBuf[i3]=f.p[0];glPosBuf[i3+1]=f.p[1];glPosBuf[i3+2]=f.p[2];
+     const r=f.c[0]/255,g=f.c[1]/255,b=f.c[2]/255;
+     glColBuf[i3]=r;glColBuf[i3+1]=g;glColBuf[i3+2]=b;
+     if(doTrails){
+       const f1=frame(tracks[i].keys,Math.max(0,time-dtT));
+       const f2=frame(tracks[i].keys,Math.max(0,time-dtT*2));
+       const tv=tVerts*3;
+       glTrailPosBuf[tv]=f.p[0];glTrailPosBuf[tv+1]=f.p[1];glTrailPosBuf[tv+2]=f.p[2];
+       glTrailPosBuf[tv+3]=f1.p[0];glTrailPosBuf[tv+4]=f1.p[1];glTrailPosBuf[tv+5]=f1.p[2];
+       glTrailPosBuf[tv+6]=f1.p[0];glTrailPosBuf[tv+7]=f1.p[1];glTrailPosBuf[tv+8]=f1.p[2];
+       glTrailPosBuf[tv+9]=f2.p[0];glTrailPosBuf[tv+10]=f2.p[1];glTrailPosBuf[tv+11]=f2.p[2];
+       glTrailColBuf[tv]=r;glTrailColBuf[tv+1]=g;glTrailColBuf[tv+2]=b;
+       glTrailColBuf[tv+3]=r*0.55;glTrailColBuf[tv+4]=g*0.55;glTrailColBuf[tv+5]=b*0.55;
+       glTrailColBuf[tv+6]=r*0.55;glTrailColBuf[tv+7]=g*0.55;glTrailColBuf[tv+8]=b*0.55;
+       glTrailColBuf[tv+9]=r*0.15;glTrailColBuf[tv+10]=g*0.15;glTrailColBuf[tv+11]=b*0.15;
+       tVerts+=4;
+     }
+   }
+   glStage.updateFrame(glPosBuf,glColBuf,n,doTrails?glTrailPosBuf:null,doTrails?glTrailColBuf:null,tVerts);
+   glStage.setCamera(yaw,pitch,zoom,audienceMode,stageMode==='venue');
+   glStage.render((performance.now()-glStartTime)*0.001);
+   el('focus').textContent=(zoom>=3 && glPickIdx>=0 && tracks[glPickIdx])?'Drone #'+tracks[glPickIdx].id:'';
+   return;
+ }
+
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -261,14 +375,11 @@ function draw(){
    ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
  }
  screenDots=dots;el('focus').textContent=zoom>=8 && pivot?'Drone #'+pivot.id:'';
- el('scene').textContent=(show.scenes.find(s=>time<s.end_s)||show.scenes.at(-1)).name;
- el('clock').textContent=fmtClock(time,show.duration_s);el('time').value=time;
- el('zoomValue').textContent=zoom.toFixed(1).replace('.',',')+'×';el('farther').disabled=zoom===1;el('closer').disabled=zoom===maxZoom;
- for(const [id,[a,b]] of Object.entries(views))el(id).setAttribute('aria-pressed',String(Math.abs(a-yaw)<.001 && Math.abs(b-pitch)<.001));
 }
 function play(on){
  cancelAnimationFrame(request);previous=null;playing=on;el('play').textContent=on?'Tạm dừng':time>=show.duration_s?'Phát lại':'Phát';
- if(on){if(time>=show.duration_s)time=0;request=requestAnimationFrame(tick)}
+ if(on){stopIdleLoop();if(time>=show.duration_s)time=0;request=requestAnimationFrame(tick)}
+ else{ensureIdleLoop()}
 }
 function tick(now){
  if(previous!==null)time=Math.min(show.duration_s,time+((now-previous)/1000)*speed);
@@ -283,18 +394,17 @@ el('share').onclick=async()=>{
  catch(e){if(e.name!=='AbortError')el('status').textContent=url}
 };
 el('fullscreen').onclick=()=>{
- const stage=canvas.closest('section');
- if(!document.fullscreenElement)stage.requestFullscreen?.();
+ if(!document.fullscreenElement)stageBox.requestFullscreen?.();
  else document.exitFullscreen?.();
 };
 document.addEventListener('keydown',e=>{
  const tag=e.target?.tagName;
- if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas)return;
+ if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas||e.target===glHost)return;
  if(e.code==='Space'&&show){e.preventDefault();play(!playing)}
  else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
  else if(e.key==='f'||e.key==='F'){el('fullscreen').click()}
 });
-new ResizeObserver(draw).observe(canvas);
+new ResizeObserver(()=>{if(glStage)glStage.resize();draw()}).observe(stageBox);
 document.addEventListener('visibilitychange',()=>{previous=null});
 
 let currentPlan=null;
@@ -459,8 +569,19 @@ function loadShow(data,shots,plan=null){
  setSpeed(targetSpeed);
 
  show=data;tracks=parsed.prepared;time=0;play(false);resetZoom();homeAngle();setShots(resolvedShots);
+ glPosBuf=new Float32Array(tracks.length*3);
+ glColBuf=new Float32Array(tracks.length*3);
+ glTrailPosBuf=new Float32Array(tracks.length*12);
+ glTrailColBuf=new Float32Array(tracks.length*12);
+ glShowBounds={center:parsed.center,diameter:Math.max(40,Math.hypot(...parsed.span))};
+ if(glReady && glStage){
+   glStage.setShow(glShowBounds.center,glShowBounds.diameter);
+ }
+ syncModeUi();
  el('time').max=data.duration_s;el('facts').textContent=tracks.length+' drone · '+fmtStamp(data.duration_s)+' ('+data.duration_s+'s)';
  draw();
+ ensureIdleLoop();
+ requestAnimationFrame(()=>{syncModeUi();draw();ensureIdleLoop()});
 
  if(['vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
    runSafetyAudit(programKey!=='import');
@@ -602,18 +723,39 @@ async function initCatalogFeatures(){
  }
 }
 
+async function initWebGLStage(){
+ if(flat || programKey==='gallery' || glReady || glFailed)return;
+ try{
+   const mod=await import('./vendor/three-stage.mjs');
+   glStage=mod.createCinemaStage(glHost);
+   glReady=true;
+   if(glShowBounds)glStage.setShow(glShowBounds.center,glShowBounds.diameter);
+   syncModeUi();
+   draw();
+   ensureIdleLoop();
+ }catch(err){
+   glFailed=true;
+   stageMode='2d';
+   syncModeUi();
+   draw();
+ }
+}
+
 if(programKey==='gallery'){
  el('preview').hidden=true;
  el('galleryView').hidden=false;
  initCatalogFeatures();
 }else if(programKey==='studio'){
  initCatalogFeatures();
+ initWebGLStage();
  enableStudio();
 }else if(programKey==='import'){
  initCatalogFeatures();
+ initWebGLStage();
  el('jsonForm').hidden=false;el('preview').hidden=true;el('facts').textContent='';el('share').textContent='Chia sẻ trang nhập';enableImporter();
 }else{
  initCatalogFeatures();
+ initWebGLStage();
  (async()=>{
    try{
      const itemShots=(program.shots&&program.shots.length)?program.shots:undefined;
