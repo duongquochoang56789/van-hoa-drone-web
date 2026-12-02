@@ -4,6 +4,7 @@ let yaw=0,pitch=.06,zoom=1,focusId=null,selected=null,anchor=[.5,.5],screenDots=
 let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
 let showGrid=true,showTrails=false,showNeon=new URLSearchParams(location.search).get('neon')!=='0',lastAudit=null,auditToken=0;
 let stageMode='bay',audienceMode=false,glStage=null,glReady=false,glFailed=false,glIdleReq=0;
+let cinemaFull=false,autoFrameActive=false,camAnimReq=0,hudIdleTimer=0,glCustomFocus=null;
 const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
@@ -29,6 +30,9 @@ const programKey=!choice||choice==='gallery'?'gallery':Object.hasOwn(programs,ch
 const program=programs[programKey];
 const flat=programKey==='noel-2d';
 function homeAngle(){
+ cancelAnimationFrame(camAnimReq);camAnimReq=0;
+ glCustomFocus=null;autoFrameActive=false;
+ if(glStage)glStage.setFocusFraming(null);
  yaw=programKey==='noel-3d'?.40:0;
  pitch=flat?0:programKey==='tet'?.06:.15;
  audienceMode=false;
@@ -123,6 +127,154 @@ if(el('toggleNeon')){
    ensureIdleLoop();
  };
 }
+function isStageFullscreen(){
+ return Boolean(document.fullscreenElement===stageBox||cinemaFull);
+}
+function syncHudState(){
+ const hud=el('cinemaHud'),fullNow=isStageFullscreen();
+ if(hud)hud.hidden=!fullNow;
+ if(el('cinemaFull'))el('cinemaFull').setAttribute('aria-pressed',String(fullNow));
+ if(!fullNow)return;
+ if(el('hudScene'))el('hudScene').textContent=el('scene').textContent||'';
+ if(el('hudMeta'))el('hudMeta').textContent=el('facts').textContent||'';
+ if(el('hudPlay'))el('hudPlay').textContent=playing?'Tạm dừng':(show&&time>=show.duration_s?'Phát lại':'Phát');
+ if(el('hudTime')&&show){el('hudTime').max=show.duration_s;el('hudTime').value=time;}
+ if(el('hudClock')&&show)el('hudClock').textContent=fmtClock(time,show.duration_s);
+ if(el('hudSpeed'))el('hudSpeed').textContent=speed+'×';
+ if(el('hudAudience'))el('hudAudience').setAttribute('aria-pressed',String(audienceMode));
+ if(el('hudNeon')){
+   el('hudNeon').setAttribute('aria-pressed',String(showNeon));
+   el('hudNeon').textContent=showNeon?'Neon: Bật':'Neon: Tắt';
+ }
+ if(el('hudShots')){
+   el('hudShots').querySelectorAll('button').forEach(b=>{
+     const st=Number(b.dataset.start),en=Number(b.dataset.end);
+     const active=time>=st-0.05 && time<en;
+     b.setAttribute('aria-pressed',String(active));
+   });
+ }
+}
+function wakeCinemaHud(){
+ clearTimeout(hudIdleTimer);
+ stageBox.classList.remove('hud-idle');
+ if(!isStageFullscreen())return;
+ hudIdleTimer=setTimeout(()=>{
+   const hud=el('cinemaHud');
+   if(isStageFullscreen() && (!hud || !hud.matches(':hover'))){
+     stageBox.classList.add('hud-idle');
+   }
+ },2800);
+}
+function evalFramePositions(buf){
+ const n=tracks.length;
+ for(let i=0;i<n;i++){
+   const f=frame(tracks[i].keys,time),i3=i*3;
+   buf[i3]=f.p[0];buf[i3+1]=f.p[1];buf[i3+2]=f.p[2];
+ }
+ return n;
+}
+function applyBestView({animate=true,jumpIfGround=false}={}){
+ if(!show||!tracks.length)return false;
+ let jumped=false;
+ if(jumpIfGround && show.scenes?.length>=3 && time<2.0){
+   const s1=show.scenes[1];
+   time=Math.max(s1.start_s, s1.end_s-3.0);
+   jumped=true;
+ }
+ cancelAnimationFrame(camAnimReq);camAnimReq=0;
+ audienceMode=false;autoFrameActive=true;
+ const targetYaw=flat?0:(programKey==='noel-3d'?0.36:-0.14);
+ const targetPitch=flat?0:(stageMode==='bay'?0.09:0.06);
+ if(usingWebGL() && glStage && glPosBuf){
+   glStage.resize();
+   const n=evalFramePositions(glPosBuf);
+   const fit=glStage.computeBestFraming(glPosBuf,n,stageMode==='bay');
+   const startYaw=yaw,startPitch=pitch,startZoom=zoom;
+   const startCenter=glCustomFocus?.center?[...glCustomFocus.center]:(glShowBounds?.center?[...glShowBounds.center]:[...fit.center]);
+   const startDist=glCustomFocus?.dist||(glShowBounds?Math.max(85,glShowBounds.diameter*1.95):fit.dist);
+   const doAnim=animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if(!doAnim){
+     yaw=targetYaw;pitch=targetPitch;zoom=1;focusId=null;glPickIdx=-1;anchor=[.5,.5];
+     glCustomFocus={center:fit.center,dist:fit.dist};
+     glStage.setFocusFraming(fit.center,fit.dist);
+     draw();
+     return jumped;
+   }
+   const t0=performance.now(),dur=420;
+   const step=now=>{
+     const u=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-u,3);
+     yaw=startYaw+(targetYaw-startYaw)*e;
+     pitch=startPitch+(targetPitch-startPitch)*e;
+     zoom=startZoom+(1.0-startZoom)*e;
+     const curC=[
+       startCenter[0]+(fit.center[0]-startCenter[0])*e,
+       startCenter[1]+(fit.center[1]-startCenter[1])*e,
+       startCenter[2]+(fit.center[2]-startCenter[2])*e,
+     ];
+     const curD=startDist+(fit.dist-startDist)*e;
+     glCustomFocus={center:curC,dist:curD};
+     glStage.setFocusFraming(curC,curD);
+     draw();
+     if(u<1)camAnimReq=requestAnimationFrame(step);else camAnimReq=0;
+   };
+   camAnimReq=requestAnimationFrame(step);
+   return jumped;
+ }
+ // Canvas 2D fallback auto-fit
+ const n=evalFramePositions(glPosBuf);
+ let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,air=0;
+ for(let i=0;i<n;i++)if(glPosBuf[i*3+2]>=10)air++;
+ const onlyAir=air>=Math.max(10,n*0.2);
+ for(let i=0;i<n;i++){
+   const x=glPosBuf[i*3],z=glPosBuf[i*3+2];
+   if(onlyAir&&z<10)continue;
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(z<minZ)minZ=z;if(z>maxZ)maxZ=z;
+ }
+ const cw=canvas.clientWidth||960,ch=canvas.clientHeight||540;
+ const baseScale=importBounds?Math.min(cw,ch)*.76/importBounds.diameter:programKey==='tet'?Math.min(cw*.87/82,ch*.81/72):Math.min(cw*.87/110,ch*.83/88);
+ const sx=Math.max(24,maxX-minX),sz=Math.max(18,maxZ-minZ);
+ const targetScale=Math.min((cw*0.80)/sx,(ch*0.76)/sz);
+ yaw=targetYaw;pitch=targetPitch;anchor=[.5,.5];focusId=null;
+ zoom=Math.max(1.0,Math.min(4.5,targetScale/Math.max(1e-4,baseScale)));
+ draw();
+ return jumped;
+}
+function enterCinemaFullscreen(){
+ if(!show)return;
+ cinemaFull=true;
+ stageBox.classList.add('is-cinema-full');
+ document.body.style.overflow='hidden';
+ if(!document.fullscreenElement){
+   try{const p=stageBox.requestFullscreen?.();if(p&&typeof p.catch==='function')p.catch(()=>{})}catch(_){}
+ }
+ syncModeUi();
+ syncHudState();
+ wakeCinemaHud();
+ const jumped=applyBestView({animate:true,jumpIfGround:true});
+ if(jumped && !playing && !matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
+ requestAnimationFrame(()=>{if(glStage)glStage.resize()});
+ setTimeout(()=>{
+   if(isStageFullscreen()&&glStage){
+     glStage.resize();
+     if(!camAnimReq)applyBestView({animate:false,jumpIfGround:false});
+   }
+ },160);
+}
+function exitCinemaFullscreen(){
+ cancelAnimationFrame(camAnimReq);camAnimReq=0;
+ clearTimeout(hudIdleTimer);
+ cinemaFull=false;
+ stageBox.classList.remove('is-cinema-full','hud-idle');
+ document.body.style.overflow='';
+ if(document.fullscreenElement===stageBox){
+   try{const p=document.exitFullscreen?.();if(p&&typeof p.catch==='function')p.catch(()=>{})}catch(_){}
+ }
+ if(glStage)glStage.resize();
+ syncModeUi();
+ syncHudState();
+ draw();
+ ensureIdleLoop();
+}
 function fmtStamp(sec){
  const s=Math.max(0,Math.floor(sec));
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -136,17 +288,40 @@ function setSpeed(next){
  document.querySelectorAll('#speedGroup button').forEach(b=>{
    b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===speed));
  });
+ syncHudState();
 }
 document.querySelectorAll('#speedGroup button').forEach(b=>{
  b.onclick=()=>setSpeed(Number(b.dataset.speed));
 });
 function setShots(shots){
  el('shots').replaceChildren();
- for(const [label,sec] of shots){
+ const hudShots=el('hudShots');
+ if(hudShots)hudShots.replaceChildren();
+ const nShots=shots.length;
+ shots.forEach(([label,sec],idx)=>{
    const b=document.createElement('button'),stamp=document.createElement('small');
    b.dataset.time=sec;b.textContent=label;stamp.textContent=fmtStamp(sec);b.append(stamp);
    b.onclick=()=>{time=sec;play(false);resetZoom();homeAngle();draw()};el('shots').append(b);
- }
+
+   if(hudShots){
+     const sc=show?.scenes?.[idx];
+     const peakT=(sc && idx>0 && idx<nShots-1 && (sc.end_s-sc.start_s)>4.5)?Math.max(sc.start_s,sc.end_s-3.2):sec;
+     const endT=sc?sc.end_s:(shots[idx+1]?.[1]??show?.duration_s??sec+10);
+     const hb=document.createElement('button');
+     hb.type='button';
+     hb.dataset.start=sc?sc.start_s:sec;
+     hb.dataset.end=endT;
+     hb.textContent=label;
+     hb.onclick=()=>{
+       time=peakT;
+       draw();
+       applyBestView({animate:true,jumpIfGround:false});
+       wakeCinemaHud();
+     };
+     hudShots.append(hb);
+   }
+ });
+ syncHudState();
 }
 let importBounds=null;
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -353,6 +528,7 @@ function draw(){
    glStage.setCamera(yaw,pitch,zoom,audienceMode,stageMode==='venue');
    glStage.render((performance.now()-glStartTime)*0.001);
    el('focus').textContent=(zoom>=3 && glPickIdx>=0 && tracks[glPickIdx])?'Drone #'+tracks[glPickIdx].id:'';
+   syncHudState();
    return;
  }
 
@@ -397,9 +573,11 @@ function draw(){
    ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
  }
  screenDots=dots;el('focus').textContent=zoom>=8 && pivot?'Drone #'+pivot.id:'';
+ syncHudState();
 }
 function play(on){
  cancelAnimationFrame(request);previous=null;playing=on;el('play').textContent=on?'Tạm dừng':time>=show.duration_s?'Phát lại':'Phát';
+ syncHudState();
  if(on){stopIdleLoop();if(time>=show.duration_s)time=0;request=requestAnimationFrame(tick)}
  else{ensureIdleLoop()}
 }
@@ -416,13 +594,51 @@ el('share').onclick=async()=>{
  catch(e){if(e.name!=='AbortError')el('status').textContent=url}
 };
 el('fullscreen').onclick=()=>{
- if(!document.fullscreenElement)stageBox.requestFullscreen?.();
- else document.exitFullscreen?.();
+ if(!isStageFullscreen())enterCinemaFullscreen();
+ else exitCinemaFullscreen();
 };
+if(el('cinemaFull')){
+ el('cinemaFull').onclick=()=>{
+   if(!isStageFullscreen())enterCinemaFullscreen();
+   else exitCinemaFullscreen();
+ };
+}
+if(el('hudExit'))el('hudExit').onclick=exitCinemaFullscreen;
+if(el('hudPlay'))el('hudPlay').onclick=()=>el('play').click();
+if(el('hudTime'))el('hudTime').oninput=e=>{time=Number(e.target.value);previous=null;draw();wakeCinemaHud()};
+if(el('hudSpeed'))el('hudSpeed').onclick=()=>{
+ const seq=[1,2,5,10];
+ setSpeed(seq[(seq.indexOf(speed)+1)%seq.length]);
+ wakeCinemaHud();
+};
+if(el('hudBestView'))el('hudBestView').onclick=()=>{
+ applyBestView({animate:true,jumpIfGround:false});
+ wakeCinemaHud();
+};
+if(el('hudAudience'))el('hudAudience').onclick=()=>{el('audience')?.click();wakeCinemaHud()};
+if(el('hudNeon'))el('hudNeon').onclick=()=>{el('toggleNeon')?.click();wakeCinemaHud()};
+if(el('cinemaHud')){
+ ['pointerdown','mousedown','touchstart','wheel'].forEach(ev=>{
+   el('cinemaHud').addEventListener(ev,e=>{e.stopPropagation();wakeCinemaHud()},{passive:true});
+ });
+}
+stageBox.addEventListener('pointermove',wakeCinemaHud);
+stageBox.addEventListener('pointerdown',wakeCinemaHud);
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement!==stageBox && cinemaFull){
+   exitCinemaFullscreen();
+ }else{
+   if(glStage)glStage.resize();
+   syncHudState();
+   draw();
+ }
+});
 document.addEventListener('keydown',e=>{
  const tag=e.target?.tagName;
+ if(e.key==='Escape'&&cinemaFull){e.preventDefault();exitCinemaFullscreen();return}
  if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas||e.target===glHost)return;
  if(e.code==='Space'&&show){e.preventDefault();play(!playing)}
+ else if(e.key==='c'||e.key==='C'){el('cinemaFull')?.click()}
  else if(e.key==='n'||e.key==='N'){el('toggleNeon')?.click()}
  else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
  else if(e.key==='f'||e.key==='F'){el('fullscreen').click()}
