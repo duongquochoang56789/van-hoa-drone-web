@@ -1,7 +1,65 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 11,
+  "count": 12,
   "shows": [
+    {
+      "slug": "humanity",
+      "title": "Hành Trình Nhân Loại 2.5D",
+      "subtitle": "700 Drone · 6 Thời Kỳ Văn Minh · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "humanity-700.json",
+      "cover": "media/humanity/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 700,
+      "durationS": 360.0,
+      "sceneCount": 8,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Hành trình tiến bộ của nhân loại qua 6 thời kỳ bằng 700 Drone 2.5D Blue-Noise Smart Sampler: Ngọn Lửa & Bánh Xe → Kim Tự Tháp & Mặt Trời → Đầu Máy Hơi Nước & Bánh Răng → Bóng Đèn Kỷ Nguyên Điện → Tên Lửa Vũ Trụ → Kết Nối Nhân Loại & AI.",
+      "badges": [
+        "700 Drone (2.5D)",
+        "6 Thời Kỳ",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/humanity/lb_00_photoreal_venue.jpg"
+        },
+        {
+          "label": "Concept → 700 Drone 2.5D (6 Thời Kỳ)",
+          "src": "media/humanity/lb_01_humanity_25d_pipeline_sheet.png"
+        },
+        {
+          "label": "Phân tích mật độ 2.5D (600/700/800)",
+          "src": "media/humanity/lb_02_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2.5D (X–Z)",
+          "src": "media/humanity/lb_03_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 2.5D",
+          "src": "media/humanity/lb_04_02_3d_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 700 Drone",
+          "src": "media/humanity/lb_05_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Đội hình 700 Drone",
+        "Khởi Nguyên — Ngọn Lửa & Bánh Xe",
+        "Văn Minh Cổ Đại — Kim Tự Tháp & Mặt Trời",
+        "Cách Mạng Công Nghiệp — Hơi Nước & Bánh Răng",
+        "Kỷ Nguyên Điện — Bóng Đèn Tri Thức",
+        "Chinh Phục Vũ Trụ — Tên Lửa Không Gian",
+        "Kỷ Nguyên AI — Kết Nối Nhân Loại & Tương Lai",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "halloween",
       "title": "Đêm Hội Halloween 2.5D",
