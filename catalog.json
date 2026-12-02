@@ -12,7 +12,7 @@
       "cover": "media/humanity/cover.jpg",
       "backplate": "media/backplates/festival_waterfront_night.jpg",
       "droneCount": 700,
-      "durationS": 360.0,
+      "durationS": 365.2,
       "sceneCount": 8,
       "skybrushSafe": true,
       "defaultSpeed": 5,
@@ -29,24 +29,28 @@
           "src": "media/humanity/lb_00_photoreal_venue.jpg"
         },
         {
+          "label": "So sánh Tương Phản Trước / Sau (4 Trụ Cột)",
+          "src": "media/humanity/lb_01_before_vs_after_high_contrast.png"
+        },
+        {
           "label": "Concept → 700 Drone 2.5D (6 Thời Kỳ)",
-          "src": "media/humanity/lb_01_humanity_25d_pipeline_sheet.png"
+          "src": "media/humanity/lb_02_humanity_25d_pipeline_sheet.png"
         },
         {
           "label": "Phân tích mật độ 2.5D (600/700/800)",
-          "src": "media/humanity/lb_02_00_density_test.png"
+          "src": "media/humanity/lb_03_00_density_test.png"
         },
         {
           "label": "Chính diện 2.5D (X–Z)",
-          "src": "media/humanity/lb_03_01_front_sheet.png"
+          "src": "media/humanity/lb_04_01_front_sheet.png"
         },
         {
           "label": "Góc nghiêng 2.5D",
-          "src": "media/humanity/lb_04_02_3d_sheet.png"
+          "src": "media/humanity/lb_05_02_3d_sheet.png"
         },
         {
           "label": "Kiểm định Skybrush 700 Drone",
-          "src": "media/humanity/lb_05_04_skybrush_audit.png"
+          "src": "media/humanity/lb_06_04_skybrush_audit.png"
         }
       ],
       "scenes": [
@@ -70,7 +74,7 @@
       "cover": "media/halloween/cover.jpg",
       "backplate": "media/backplates/festival_waterfront_night.jpg",
       "droneCount": 500,
-      "durationS": 277.3,
+      "durationS": 277.2,
       "sceneCount": 6,
       "skybrushSafe": true,
       "defaultSpeed": 5,
@@ -243,7 +247,7 @@
       "cover": "media/gaoking/cover.jpg",
       "backplate": "media/backplates/festival_waterfront_night.jpg",
       "droneCount": 500,
-      "durationS": 394.9,
+      "durationS": 390.9,
       "sceneCount": 8,
       "skybrushSafe": true,
       "defaultSpeed": 5,
