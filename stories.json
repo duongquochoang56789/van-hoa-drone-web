@@ -3,6 +3,102 @@
   "brand": "Sky Air",
   "stories": [
     {
+      "slug": "entrepreneur",
+      "title": "Nhật Ký Người Khởi Nghiệp: Từ Nợ Nần Đến Lòng Biết Ơn",
+      "theme": "Truyền cảm hứng · Nghị lực, Đồng hành & Lòng biết ơn",
+      "tagline": "Hành trình 6 hồi cảm xúc kể bằng 700 điểm sáng thật — từ chiếc bàn nhỏ lúc trắng tay đến vòng tay biết ơn dưới bầu trời đèn hoa đăng.",
+      "durationLabel": "48 giây Phim Cảm Xúc + Thuyết Minh · 700 Drone 2.5D",
+      "droneCount": 700,
+      "storyboard": "media/story/entrepreneur_48s_storyboard.jpg",
+      "audioSrc": "media/story/entrepreneur_voiceover.m4a",
+      "videoFiles": [
+        "outputs/Entrepreneur-700-25D/entrepreneur_48s_16x9.mp4",
+        "outputs/Entrepreneur-700-25D/entrepreneur_48s_9x16.mp4"
+      ],
+      "beats": [
+        {
+          "start_s": 0.0,
+          "end_s": 81.1,
+          "peak_s": 78.0,
+          "chapter": "00 · Mở Màn 700 Điểm Sáng",
+          "quote_vi": "Bảy trăm cánh bay lặng lẽ vào đội hình — chuẩn bị kể câu chuyện về những ngày tháng không bao giờ quên.",
+          "quote_en": "700 real Skybrush drones rising into a living diary.",
+          "neon": false,
+          "stage_mode": "tech"
+        },
+        {
+          "start_s": 81.1,
+          "end_s": 91.6,
+          "peak_s": 90.1,
+          "chapter": "Hồi I · Khởi Nghiệp & Máy Bay Giấy (2700K)",
+          "quote_vi": "Ngày đầu khởi nghiệp, hành trang chỉ có một chiếc bàn nhỏ và một ước mơ chưa thành hình.",
+          "quote_en": "At the very start, all we carried was a tiny desk and an unformed dream.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 91.6,
+          "end_s": 175.3,
+          "peak_s": 173.8,
+          "chapter": "Hồi II · Bão Giông & Xiềng Xích Nợ Nần (5600K)",
+          "quote_vi": "Rồi bão giông ập đến, những khoản nợ chồng chất như xiềng xích kéo mọi thứ xuống đáy.",
+          "quote_en": "Then the storm hit — mounting debts wrapped like chains dragging everything down.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 175.3,
+          "end_s": 208.2,
+          "peak_s": 206.7,
+          "chapter": "Hồi III · Những Bàn Tay Trong Bóng Tối (2800K)",
+          "quote_vi": "Nhưng giữa lúc tối tăm nhất, vẫn có những bàn tay lặng lẽ chìa ra, giữ lại cho mình một ngọn lửa niềm tin.",
+          "quote_en": "Yet in the darkest hour, quiet helping hands held onto a spark of faith for us.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 208.2,
+          "end_s": 241.9,
+          "peak_s": 240.4,
+          "chapter": "Hồi IV · Ngày Đêm Bền Bỉ Gây Dựng (3000K)",
+          "quote_vi": "Từ niềm tin ấy, ngày nối đêm, từng bước nhỏ lại được gây dựng cùng những người đồng hành.",
+          "quote_en": "From that faith, day turning into night, brick by brick we rebuilt together.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 241.9,
+          "end_s": 308.1,
+          "peak_s": 306.6,
+          "chapter": "Hồi V · Phá Tan Xiềng Xích & Chiến Thắng (3200K)",
+          "quote_vi": "Và ngày ấy cũng đến — những khoản nợ cũ đã trả trọn, những tháng ngày nặng nề chính thức khép lại.",
+          "quote_en": "And that day came — old debts paid in full, heavy chapters closed forever.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 308.1,
+          "end_s": 378.4,
+          "peak_s": 376.9,
+          "chapter": "Hồi VI · Vòng Tay Biết Ơn & Đèn Trời (2600K)",
+          "quote_vi": "Thành công lớn nhất không phải là đứng trên đỉnh cao, mà là vẫn kịp quay lại, ôm chặt và nói lời cảm ơn những người đã tin mình từ thuở trắng tay.",
+          "quote_en": "True success is turning back to embrace and thank everyone who believed in you when you had nothing.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 378.4,
+          "end_s": 500.3,
+          "peak_s": 382.0,
+          "chapter": "Hạ Cánh Bình An",
+          "quote_vi": "700 ngọn đèn lặng lẽ trở về mặt đất — khép lại bản nhật ký ánh sáng Sky Air.",
+          "quote_en": "700 lights returning softly home — Sky Air Studio.",
+          "neon": false,
+          "stage_mode": "bay"
+        }
+      ]
+    },
+    {
       "slug": "humanity",
       "title": "Ánh Sáng Không Bao Giờ Tắt — Hành Trình Nhân Loại",
       "theme": "Truyền cảm hứng · Khát vọng chinh phục & Sáng tạo",

@@ -1,7 +1,70 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 12,
+  "count": 13,
   "shows": [
+    {
+      "slug": "entrepreneur",
+      "title": "Nhật Ký Người Khởi Nghiệp 2.5D",
+      "subtitle": "700 Drone · 6 Hồi Cảm Xúc · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "entrepreneur-700.json",
+      "cover": "media/entrepreneur/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 700,
+      "durationS": 500.3,
+      "sceneCount": 8,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Từ chiếc bàn nhỏ và máy bay giấy (2700K) → Bão giông & xiềng xích nợ nần (5600K) → Những bàn tay nâng đỡ (2800K) → Ngày đêm bền bỉ gây dựng (3000K) → Phá tan xiềng xích & đô thị chiến thắng (3200K) → Vòng tay biết ơn & đèn trời hồi hương (2600K).",
+      "badges": [
+        "700 Drone (2.5D)",
+        "6 Hồi Cảm Xúc",
+        "Phim 48s + Voiceover",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Thực địa ban đêm (HDR)",
+          "src": "media/entrepreneur/lb_00_photoreal_venue.jpg"
+        },
+        {
+          "label": "Concept → 700 Drone 2.5D (6 Hồi Cảm Xúc)",
+          "src": "media/entrepreneur/lb_01_entrepreneur_25d_pipeline_sheet.png"
+        },
+        {
+          "label": "Storyboard Phim 48s (Kelvin & Thuyết minh)",
+          "src": "media/entrepreneur/lb_02_entrepreneur_48s_storyboard.jpg"
+        },
+        {
+          "label": "Phân tích mật độ 2.5D (500/700/800)",
+          "src": "media/entrepreneur/lb_03_00_density_test.png"
+        },
+        {
+          "label": "Chính diện 2.5D (X–Z)",
+          "src": "media/entrepreneur/lb_04_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 2.5D",
+          "src": "media/entrepreneur/lb_05_02_3d_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 700 Drone",
+          "src": "media/entrepreneur/lb_06_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Đội hình 700 Drone",
+        "Hồi 1 — Chiếc Bàn Nhỏ & Giấc Mơ Máy Bay Giấy",
+        "Hồi 2 — Bão Giông & Xiềng Xích Nợ Nần",
+        "Hồi 3 — Những Bàn Tay Trong Bóng Tối",
+        "Hồi 4 — Ngày Đêm Bền Bỉ Gây Dựng",
+        "Hồi 5 — Phá Tan Xiềng Xích & Đô Thị Chiến Thắng",
+        "Hồi 6 — Vòng Tay Biết Ơn & Đèn Trời Hồi Hương",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "humanity",
       "title": "Hành Trình Nhân Loại 2.5D",

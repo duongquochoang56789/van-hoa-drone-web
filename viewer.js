@@ -11,9 +11,10 @@ const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 12 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 13 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  story:{title:'Sky Air Storytelling — Kể Chuyện Bằng Ánh Sáng',synopsis:'Biến đội hình drone thật thành tác phẩm truyền cảm hứng với kịch bản lời dẫn đồng bộ, góc máy Auto-Director và nhạc nền Ambient.',shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ entrepreneur:{file:'entrepreneur-700.json',autoFit:true,defaultSpeed:5,title:'Nhật Ký Người Khởi Nghiệp 2.5D (700 Drone · Skybrush)',synopsis:'Hành trình 6 hồi cảm xúc từ nợ nần đến lòng biết ơn bằng 700 Drone 2.5D: Khởi Nghiệp & Máy Bay Giấy (2700K) → Xiềng Xích Nợ Nần (5600K) → Những Bàn Tay Trong Bóng Tối (2800K) → Ngày Đêm Gây Dựng (3000K) → Phá Tan Xiềng Xích & Đô Thị (3200K) → Vòng Tay Biết Ơn & Đèn Trời (2600K).',shots:[]},
  humanity:{file:'humanity-700.json',autoFit:true,defaultSpeed:5,title:'Hành Trình Nhân Loại 2.5D (700 Drone · Skybrush)',synopsis:'Hành trình tiến bộ của nhân loại qua 6 thời kỳ bằng 700 Drone 2.5D Smart Sampler: Ngọn Lửa Khởi Nguyên → Kim Tự Tháp Cổ Đại → Đầu Máy Công Nghiệp → Bóng Đèn Kỷ Nguyên Điện → Tên Lửa Vũ Trụ → Kết Nối Nhân Loại & AI.',shots:[]},
  halloween:{file:'halloween-500.json',autoFit:true,defaultSpeed:5,title:'Đêm Hội Halloween 2.5D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn 2.5D nổi khối bằng Smart Sampler Blue-Noise: Bí Ngô Jack-o’-Lantern → Phù Thủy Cưỡi Chổi → Lâu Đài Ma & Đàn Dơi → Đầu Lâu Hồn Ma (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
  vietnam800:{file:'vietnam-800.json',autoFit:true,defaultSpeed:5,title:'Tinh Hoa Việt Nam — Smart Sampler GĐ 3 (800 Drone · Skybrush)',synopsis:'Chuyển đổi trực tiếp từ 3D Mesh (.obj), Vector (.svg) và Concept Art 2.5D bằng Contour Edge Weighting + Blue Noise Poisson Disk: Khuê Văn Các → Rồng Hoàng Kim → Trống Đồng Chim Lạc → Phượng Hoàng Lửa (800 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
@@ -690,8 +691,12 @@ function playChordVoice(freqs){
    osc.start(now);osc.stop(now+6.6);
  });
 }
+let storyAudioEl=null;
 function stopAmbientAudio(){
  clearInterval(audioTimer);audioTimer=0;audioOn=false;
+ if(storyAudioEl){
+   try{storyAudioEl.pause();storyAudioEl.currentTime=0;}catch(_){}
+ }
  if(audioMaster&&audioCtx){
    try{audioMaster.gain.linearRampToValueAtTime(0.0001,audioCtx.currentTime+0.4)}catch(_){}
  }
@@ -699,6 +704,21 @@ function stopAmbientAudio(){
 }
 function toggleAmbientAudio(){
  if(audioOn){stopAmbientAudio();return}
+ if(activeStory?.audioSrc){
+   try{
+     if(!storyAudioEl||storyAudioEl.dataset.src!==activeStory.audioSrc){
+       storyAudioEl=new Audio(activeStory.audioSrc);
+       storyAudioEl.dataset.src=activeStory.audioSrc;
+       storyAudioEl.loop=false;
+       storyAudioEl.onended=()=>{audioOn=false;syncStoryUi()};
+     }
+     storyAudioEl.currentTime=0;
+     storyAudioEl.play().catch(()=>{});
+     audioOn=true;
+     syncStoryUi();
+     return;
+   }catch(_){}
+ }
  try{
    const Ctx=window.AudioContext||window.webkitAudioContext;
    if(!Ctx)return;
@@ -733,7 +753,8 @@ function syncStoryUi(){
  }
  if(el('toggleAudio')){
    el('toggleAudio').setAttribute('aria-pressed',String(audioOn));
-   el('toggleAudio').textContent='Nhạc nền Ambient: '+(audioOn?'Bật':'Tắt');
+   const audioLbl=activeStory?.audioSrc?'Thuyết minh & Nhạc nền: ':'Nhạc nền Ambient: ';
+   el('toggleAudio').textContent=audioLbl+(audioOn?'Bật':'Tắt');
  }
  if(el('storyEmptyNote'))el('storyEmptyNote').hidden=Boolean(activeStory);
  if(!storySubEnabled||!activeStory){
@@ -991,7 +1012,7 @@ function loadShow(data,shots,plan=null){
  ensureIdleLoop();
  requestAnimationFrame(()=>{syncModeUi();draw();ensureIdleLoop()});
 
- if(['humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
+ if(['entrepreneur','humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
    runSafetyAudit(programKey!=='import');
  }
 }
@@ -1085,7 +1106,7 @@ function renderStoryHub(storiesData){
        <span class="story-theme">★ VIDEO PILOT #1 · ${pilot.durationLabel}</span>
        <h2>${pilot.title}</h2>
        <p>${pilot.tagline}</p>
-       <p style="font-size:13px;color:var(--muted)">Đã xuất sẵn Video MP4 thực địa <strong>16:9 (YouTube/Pitch)</strong> &amp; <strong>9:16 (TikTok/Reels)</strong> trong <code>outputs/SkyAir-Story-Pilot/</code>, đồng bộ phụ đề truyền cảm hứng + Auto-Director chuyển từ Bản vẽ Kỹ thuật 700 điểm sáng sang HDR Bờ Vịnh.</p>
+       <p style="font-size:13px;color:var(--muted)">Đã xuất sẵn Video MP4 thực địa <strong>16:9 (YouTube/Pitch)</strong> &amp; <strong>9:16 (TikTok/Reels)</strong> trong <code>${(pilot.videoFiles?.[0]||'outputs/Entrepreneur-700-25D/').replace(/[^/]+$/,'')}</code>, đồng bộ thuyết minh truyền cảm hứng + Auto-Director chuyển từ Bản vẽ Kỹ thuật 700 điểm sáng sang HDR Bờ Vịnh.</p>
        <div class="show-actions">
          <a class="btn-primary" href="?show=${pilot.slug}&amp;story=1">🎬 Trải Nghiệm Story Mode 3D Full ▶</a>
        </div>
