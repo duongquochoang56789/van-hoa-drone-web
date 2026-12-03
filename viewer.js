@@ -5,11 +5,14 @@ let show,tracks=[],time=0,playing=false,previous=null,request=0,speed=1;
 let showGrid=true,showTrails=false,showNeon=new URLSearchParams(location.search).get('neon')!=='0',lastAudit=null,auditToken=0;
 let stageMode='bay',audienceMode=false,glStage=null,glReady=false,glFailed=false,glIdleReq=0;
 let cinemaFull=false,autoFrameActive=false,camAnimReq=0,hudIdleTimer=0,glCustomFocus=null;
+const storyUrlOn=new URLSearchParams(location.search).get('story')==='1';
+let storiesCatalog=null,activeStory=null,storySubEnabled=storyUrlOn,autoDirectorEnabled=storyUrlOn,lastBeatIdx=-1,activeInspectorTab=storyUrlOn?'story':'visual';
 const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Thư viện Vân Hoa Drone Studio',synopsis:'Khám phá trực quan 12 tiết mục drone 2.5D/3D, xem Lookbook HDR thực địa và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 12 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ story:{title:'Sky Air Storytelling — Kể Chuyện Bằng Ánh Sáng',synopsis:'Biến đội hình drone thật thành tác phẩm truyền cảm hứng với kịch bản lời dẫn đồng bộ, góc máy Auto-Director và nhạc nền Ambient.',shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
  humanity:{file:'humanity-700.json',autoFit:true,defaultSpeed:5,title:'Hành Trình Nhân Loại 2.5D (700 Drone · Skybrush)',synopsis:'Hành trình tiến bộ của nhân loại qua 6 thời kỳ bằng 700 Drone 2.5D Smart Sampler: Ngọn Lửa Khởi Nguyên → Kim Tự Tháp Cổ Đại → Đầu Máy Công Nghiệp → Bóng Đèn Kỷ Nguyên Điện → Tên Lửa Vũ Trụ → Kết Nối Nhân Loại & AI.',shots:[]},
  halloween:{file:'halloween-500.json',autoFit:true,defaultSpeed:5,title:'Đêm Hội Halloween 2.5D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn 2.5D nổi khối bằng Smart Sampler Blue-Noise: Bí Ngô Jack-o’-Lantern → Phù Thủy Cưỡi Chổi → Lâu Đài Ma & Đàn Dơi → Đầu Lâu Hồn Ma (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
@@ -40,20 +43,26 @@ function homeAngle(){
 }
 homeAngle();
 el('title').textContent=program.title;
-document.title=program.title+' · Vân Hoa';
+document.title=program.title+' · Sky Air';
 el('synopsis').textContent=program.synopsis;
-el('facts').textContent=programKey==='gallery'?'Đang tải thư viện…':'Đang tải…';
+el('facts').textContent=programKey==='gallery'?'Đang tải thư viện…':programKey==='story'?'Đang tải kịch bản…':'Đang tải…';
 el('clock').textContent='—';
 el('scene').textContent='';
 stageBox.setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
 document.body.classList.toggle('noel',programKey!=='tet');
-const navActive=document.querySelector('[data-program="'+programKey+'"]');
-if(navActive)navActive.setAttribute('aria-current','page');
+const isCreatePage=programKey==='studio'||programKey==='import';
+const navTarget=programKey==='gallery'?'[data-program="gallery"]':programKey==='story'?'[data-program="story"]':isCreatePage?'[data-nav="create"]':'[data-nav="stage"]';
+document.querySelector(navTarget)?.setAttribute('aria-current','page');
+if(el('createTabs')){
+  el('createTabs').hidden=!isCreatePage;
+  if(isCreatePage)el('createTabs').querySelector('[data-program="'+programKey+'"]')?.setAttribute('aria-current','page');
+}
 if(flat){
  stageMode='2d';
- el('angles').hidden=true;el('controlTitle').textContent='Thu phóng';
- el('gestures').textContent='Vuốt hai ngón trên trackpad hoặc tách hai ngón trên điện thoại để phóng sát điểm sáng.';
- canvas.setAttribute('aria-label',el('gestures').textContent);
+ if(el('angles'))el('angles').hidden=true;
+ if(el('controlTitle'))el('controlTitle').textContent='Thu phóng';
+ if(el('gestures'))el('gestures').textContent='Vuốt hai ngón trên trackpad hoặc tách hai ngón trên điện thoại để phóng sát điểm sáng.';
+ if(el('gestures'))canvas.setAttribute('aria-label',el('gestures').textContent);
 }
 function usingWebGL(){return !flat&&glReady&&stageMode!=='2d'}
 function getBackplateUrl(){
@@ -63,7 +72,7 @@ function getBackplateUrl(){
 }
 function syncModeUi(){
  const toolbar=el('stageToolbar'),modesBar=el('stageModes'),neonBtn=el('toggleNeon'),badge=el('renderBadge');
- if(toolbar)toolbar.hidden=programKey==='gallery';
+ if(toolbar)toolbar.hidden=(programKey==='gallery'||programKey==='story');
  if(modesBar){
    modesBar.hidden=flat;
    modesBar.querySelectorAll('button[data-mode]').forEach(b=>{
@@ -528,6 +537,7 @@ function draw(){
    glStage.setCamera(yaw,pitch,zoom,audienceMode,stageMode==='venue');
    glStage.render((performance.now()-glStartTime)*0.001);
    el('focus').textContent=(zoom>=3 && glPickIdx>=0 && tracks[glPickIdx])?'Drone #'+tracks[glPickIdx].id:'';
+   updateStoryPlayback();
    syncHudState();
    return;
  }
@@ -573,6 +583,7 @@ function draw(){
    ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
  }
  screenDots=dots;el('focus').textContent=zoom>=8 && pivot?'Drone #'+pivot.id:'';
+ updateStoryPlayback();
  syncHudState();
 }
 function play(on){
@@ -593,16 +604,13 @@ el('share').onclick=async()=>{
  try{if(navigator.share){await navigator.share({title:program.title,url});return}await navigator.clipboard.writeText(url);el('status').textContent='Đã sao chép liên kết.'}
  catch(e){if(e.name!=='AbortError')el('status').textContent=url}
 };
-el('fullscreen').onclick=()=>{
+const toggleFullFn=()=>{
  if(!isStageFullscreen())enterCinemaFullscreen();
  else exitCinemaFullscreen();
 };
-if(el('cinemaFull')){
- el('cinemaFull').onclick=()=>{
-   if(!isStageFullscreen())enterCinemaFullscreen();
-   else exitCinemaFullscreen();
- };
-}
+if(el('cinemaFull'))el('cinemaFull').onclick=toggleFullFn;
+if(el('topCinemaBtn'))el('topCinemaBtn').onclick=toggleFullFn;
+if(el('bestViewBtn'))el('bestViewBtn').onclick=()=>applyBestView({animate:true,jumpIfGround:false});
 if(el('hudExit'))el('hudExit').onclick=exitCinemaFullscreen;
 if(el('hudPlay'))el('hudPlay').onclick=()=>el('play').click();
 if(el('hudTime'))el('hudTime').oninput=e=>{time=Number(e.target.value);previous=null;draw();wakeCinemaHud()};
@@ -641,10 +649,164 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='c'||e.key==='C'){el('cinemaFull')?.click()}
  else if(e.key==='n'||e.key==='N'){el('toggleNeon')?.click()}
  else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
- else if(e.key==='f'||e.key==='F'){el('fullscreen').click()}
+ else if(e.key==='f'||e.key==='F'){el('cinemaFull')?.click()}
 });
 new ResizeObserver(()=>{if(glStage)glStage.resize();draw()}).observe(stageBox);
-document.addEventListener('visibilitychange',()=>{previous=null});
+document.addEventListener('visibilitychange',()=>{previous=null;if(document.hidden&&audioOn)stopAmbientAudio()});
+
+// Studio Inspector Tabs
+function setInspectorTab(name){
+ activeInspectorTab=name;
+ document.querySelectorAll('#inspectorBar button[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===name)));
+ document.querySelectorAll('#inspectorPanes .inspector-pane').forEach(p=>p.hidden=p.dataset.pane!==name);
+ if(name==='safety' && lastAudit && !el('safetyPanel').hidden){
+   requestAnimationFrame(()=>renderSafetyChart(lastAudit));
+ }
+}
+document.querySelectorAll('#inspectorBar button[data-tab]').forEach(b=>{
+ b.onclick=()=>setInspectorTab(b.dataset.tab);
+});
+setInspectorTab(activeInspectorTab);
+
+// Web Audio Ambient Cinema Score (pure client synthesis, zero external audio dependency)
+let audioCtx=null,audioMaster=null,audioTimer=0,audioOn=false,audioChordIdx=0;
+const scoreChords=[
+ [130.81,196.00,246.94,293.66,329.63],
+ [110.00,164.81,220.00,246.94,329.63],
+ [87.31,174.61,220.00,261.63,329.63],
+ [98.00,196.00,246.94,293.66,329.63],
+];
+function playChordVoice(freqs){
+ if(!audioCtx||!audioMaster||!audioOn)return;
+ const now=audioCtx.currentTime;
+ freqs.forEach((f,idx)=>{
+   const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+   osc.type=idx===0?'triangle':'sine';
+   osc.frequency.setValueAtTime(f*(1+(idx-2)*0.0018),now);
+   g.gain.setValueAtTime(0.0001,now);
+   g.gain.linearRampToValueAtTime(idx===0?0.28:0.14,now+1.8);
+   g.gain.linearRampToValueAtTime(0.0001,now+6.4);
+   osc.connect(g);g.connect(audioMaster);
+   osc.start(now);osc.stop(now+6.6);
+ });
+}
+function stopAmbientAudio(){
+ clearInterval(audioTimer);audioTimer=0;audioOn=false;
+ if(audioMaster&&audioCtx){
+   try{audioMaster.gain.linearRampToValueAtTime(0.0001,audioCtx.currentTime+0.4)}catch(_){}
+ }
+ syncStoryUi();
+}
+function toggleAmbientAudio(){
+ if(audioOn){stopAmbientAudio();return}
+ try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx)return;
+   if(!audioCtx){
+     audioCtx=new Ctx();
+     const filt=audioCtx.createBiquadFilter();
+     filt.type='lowpass';filt.frequency.value=540;
+     audioMaster=audioCtx.createGain();audioMaster.gain.value=0.055;
+     filt.connect(audioMaster);audioMaster.connect(audioCtx.destination);
+     audioMaster._filter=filt;
+   }
+   if(audioCtx.state==='suspended')audioCtx.resume();
+   audioMaster.gain.setValueAtTime(0.055,audioCtx.currentTime);
+   audioOn=true;
+   const trigger=()=>{playChordVoice(scoreChords[audioChordIdx%scoreChords.length]);audioChordIdx++};
+   trigger();
+   clearInterval(audioTimer);
+   audioTimer=setInterval(trigger,5600);
+ }catch(_){}
+ syncStoryUi();
+}
+
+// Sky Air Storytelling Overlay & Auto-Director Engine
+function syncStoryUi(){
+ if(el('toggleStorySub')){
+   el('toggleStorySub').setAttribute('aria-pressed',String(storySubEnabled));
+   el('toggleStorySub').textContent='Phụ đề Kể chuyện: '+(storySubEnabled?'Bật':'Tắt');
+ }
+ if(el('toggleDirector')){
+   el('toggleDirector').setAttribute('aria-pressed',String(autoDirectorEnabled));
+   el('toggleDirector').textContent='Auto-Director: '+(autoDirectorEnabled?'Bật':'Tắt');
+ }
+ if(el('toggleAudio')){
+   el('toggleAudio').setAttribute('aria-pressed',String(audioOn));
+   el('toggleAudio').textContent='Nhạc nền Ambient: '+(audioOn?'Bật':'Tắt');
+ }
+ if(el('storyEmptyNote'))el('storyEmptyNote').hidden=Boolean(activeStory);
+ if(!storySubEnabled||!activeStory){
+   if(el('storySubtitle'))el('storySubtitle').hidden=true;
+ }
+}
+function renderStoryBeats(story){
+ const box=el('storyBeatsList');
+ if(!box)return;
+ if(!story?.beats?.length){box.replaceChildren();syncStoryUi();return}
+ box.replaceChildren(...story.beats.map((b,idx)=>{
+   const btn=document.createElement('button');
+   btn.type='button';btn.className='story-beat';
+   btn.dataset.start=b.start_s;btn.dataset.end=b.end_s;
+   btn.innerHTML=`<div><strong>${b.chapter}</strong><p>${b.quote_vi}</p></div><small>${fmtStamp(b.start_s)}</small>`;
+   btn.onclick=()=>{
+     storySubEnabled=true;lastBeatIdx=idx;
+     time=b.peak_s??b.start_s;
+     if(!flat&&glReady){
+       if(b.stage_mode)stageMode=b.stage_mode;
+       if(typeof b.neon==='boolean')showNeon=b.neon;
+       syncModeUi();
+     }
+     draw();
+     applyBestView({animate:true,jumpIfGround:false});
+   };
+   return btn;
+ }));
+ syncStoryUi();
+}
+function updateStoryPlayback(){
+ const sub=el('storySubtitle');
+ if(!activeStory?.beats?.length){if(sub)sub.hidden=true;return}
+ const beats=activeStory.beats;
+ let curIdx=beats.findIndex(b=>time>=b.start_s && time<b.end_s);
+ if(curIdx<0 && time>=(beats.at(-1)?.start_s??0))curIdx=beats.length-1;
+ if(sub){
+   if(storySubEnabled && curIdx>=0){
+     const b=beats[curIdx];
+     if(el('storyChapter'))el('storyChapter').textContent=b.chapter;
+     if(el('storyQuoteVi'))el('storyQuoteVi').textContent=b.quote_vi;
+     if(el('storyQuoteEn'))el('storyQuoteEn').textContent=b.quote_en||'';
+     sub.hidden=false;
+   }else sub.hidden=true;
+ }
+ if(el('storyBeatsList')){
+   el('storyBeatsList').querySelectorAll('button').forEach((btn,bi)=>btn.setAttribute('aria-pressed',String(bi===curIdx)));
+ }
+ if(autoDirectorEnabled && playing && curIdx>=0 && curIdx!==lastBeatIdx){
+   lastBeatIdx=curIdx;
+   const b=beats[curIdx];
+   requestAnimationFrame(()=>{
+     if(!flat&&glReady){
+       if(b.stage_mode)stageMode=b.stage_mode;
+       if(typeof b.neon==='boolean')showNeon=b.neon;
+       syncModeUi();
+     }
+     if(!camAnimReq)applyBestView({animate:true,jumpIfGround:false});
+   });
+ }
+}
+if(el('toggleStorySub'))el('toggleStorySub').onclick=()=>{storySubEnabled=!storySubEnabled;syncStoryUi();updateStoryPlayback()};
+if(el('toggleDirector'))el('toggleDirector').onclick=()=>{autoDirectorEnabled=!autoDirectorEnabled;lastBeatIdx=-1;syncStoryUi();updateStoryPlayback()};
+if(el('toggleAudio'))el('toggleAudio').onclick=toggleAmbientAudio;
+if(el('playStoryFull'))el('playStoryFull').onclick=()=>{
+ if(!show)return;
+ storySubEnabled=true;autoDirectorEnabled=true;lastBeatIdx=-1;
+ if(!audioOn)toggleAmbientAudio();
+ if(activeStory?.beats?.length){time=Math.max(0,(activeStory.beats[0].peak_s??76));}
+ syncStoryUi();
+ enterCinemaFullscreen();
+ if(!playing)play(true);
+};
 
 let currentPlan=null;
 function safeSlug(data){
@@ -726,6 +888,9 @@ function renderSafetyChart(audit){
 function renderAuditReport(audit){
  lastAudit=audit;
  el('safetyPanel').hidden=false;
+ if(el('safetyEmptyNote'))el('safetyEmptyNote').hidden=true;
+ const pill=el('safetyTabPill');
+ if(pill){pill.textContent=audit.passed?'✓ Đạt':'! Lỗi';pill.className='tab-pill '+(audit.passed?'ok':'bad');}
  const badge=el('safetyBadge');
  badge.textContent=audit.passed?'ĐẠT CHUẨN SKYBRUSH':'CẦN CHỈNH SỬA';
  badge.className='safety-badge '+(audit.passed?'badge-pass':'badge-fail');
@@ -772,6 +937,8 @@ async function runSafetyAudit(showPanel=true){
    if(showPanel)renderAuditReport(res);
    else{
      lastAudit=res;
+     const pill=el('safetyTabPill');
+     if(pill){pill.textContent=res.passed?'✓ Đạt':'! Lỗi';pill.className='tab-pill '+(res.passed?'ok':'bad');}
      el('safetyBadge').textContent=res.passed?'ĐẠT CHUẨN SKYBRUSH':'CẦN CHỈNH SỬA';
      el('safetyBadge').className='safety-badge '+(res.passed?'badge-pass':'badge-fail');
    }
@@ -784,9 +951,8 @@ async function runSafetyAudit(showPanel=true){
  }
 }
 el('runAudit').onclick=()=>{
- if(lastAudit && el('safetyPanel').hidden){renderAuditReport(lastAudit)}
- else if(lastAudit && !el('safetyPanel').hidden){el('safetyPanel').hidden=true}
- else{runSafetyAudit(true)}
+ if(lastAudit){renderAuditReport(lastAudit);setInspectorTab('safety')}
+ else{setInspectorTab('safety');runSafetyAudit(true)}
 };
 
 function shortenSceneLabel(name){
@@ -798,7 +964,10 @@ function loadShow(data,shots,plan=null){
  if(programKey==='import'||programKey==='studio'||program.autoFit){
    importBounds={center:parsed.center,diameter:Math.max(1,Math.hypot(...parsed.span))};
  }
- currentPlan=plan;lastAudit=null;el('safetyPanel').hidden=true;
+ currentPlan=plan;lastAudit=null;lastBeatIdx=-1;el('safetyPanel').hidden=true;
+ if(el('safetyEmptyNote'))el('safetyEmptyNote').hidden=false;
+ if(el('safetyTabPill')){el('safetyTabPill').textContent='';el('safetyTabPill').className='tab-pill';}
+ if(el('topCinemaBtn'))el('topCinemaBtn').hidden=false;
  el('savePoints').disabled=false;el('saveSkyc').disabled=false;el('runAudit').disabled=false;
  el('runAudit').textContent='Kiểm định Skybrush';
  el('savePlan').hidden=!plan;
@@ -865,17 +1034,65 @@ el('lookbookModal').addEventListener('click',e=>{
  if(e.target===el('lookbookModal'))el('lbClose').click();
 });
 
-function renderQuickShows(cat){
- if(!cat?.shows?.length)return;
- const nav=el('quickShows');
- nav.replaceChildren(...cat.shows.map(item=>{
-   const a=document.createElement('a');
-   a.href='?show='+item.slug;
-   a.textContent=item.title.split(' — ')[0].split(' · ')[0];
-   if(item.slug===programKey)a.setAttribute('aria-current','page');
-   return a;
- }));
- nav.hidden=false;
+function renderShowSelect(cat){
+ const sel=el('showSelect');
+ if(!sel||!cat?.shows?.length)return;
+ sel.replaceChildren();
+ const placeholder=document.createElement('option');
+ placeholder.value='';placeholder.textContent='Chọn nhanh Show ('+cat.shows.length+')…';
+ sel.append(placeholder);
+ const groups=[['skybrush','Chuẩn Bay Skybrush'],['cultural','Văn Hóa & Lễ Hội']];
+ for(const [gKey,gLbl] of groups){
+   const items=cat.shows.filter(s=>s.category===gKey);
+   if(!items.length)continue;
+   const og=document.createElement('optgroup');og.label=gLbl;
+   for(const item of items){
+     const op=document.createElement('option');
+     op.value=item.slug;
+     op.textContent=`${item.title.split(' — ')[0]} (${item.droneCount} drone)`;
+     if(item.slug===programKey)op.selected=true;
+     og.append(op);
+   }
+   sel.append(og);
+ }
+ sel.onchange=()=>{if(sel.value)location.href='?show='+sel.value};
+}
+
+function renderStoryHub(storiesData){
+ const box=el('storyView');
+ if(!box)return;
+ const stories=storiesData?.stories||[];
+ el('facts').textContent=stories.length+' kịch bản kể chuyện · Video 16:9 & 9:16';
+ const pilot=stories[0];
+ const cardsHtml=stories.map(st=>{
+   const tags=(st.beats||[]).slice(0,4).map(b=>`<span>${b.chapter}</span>`).join('');
+   return `<article class="story-card">
+     <span class="story-theme">${st.theme}</span>
+     <h3>${st.title}</h3>
+     <p>${st.tagline}</p>
+     <div class="show-badges">${tags}</div>
+     <div class="show-actions">
+       <a class="btn-primary" href="?show=${st.slug}&amp;story=1">🎬 Chiếu Kể Chuyện Full ▶</a>
+       <a class="btn-secondary" href="?show=${st.slug}">Mở Sân Khấu 3D</a>
+     </div>
+   </article>`;
+ }).join('');
+
+ box.innerHTML=`
+   ${pilot?`<article class="story-hero-card">
+     <a href="?show=${pilot.slug}&amp;story=1"><img src="${pilot.storyboard}" alt="${pilot.title}" width="960" height="540"></a>
+     <div class="show-body" style="padding:0">
+       <span class="story-theme">★ VIDEO PILOT #1 · ${pilot.durationLabel}</span>
+       <h2>${pilot.title}</h2>
+       <p>${pilot.tagline}</p>
+       <p style="font-size:13px;color:var(--muted)">Đã xuất sẵn Video MP4 thực địa <strong>16:9 (YouTube/Pitch)</strong> &amp; <strong>9:16 (TikTok/Reels)</strong> trong <code>outputs/SkyAir-Story-Pilot/</code>, đồng bộ phụ đề truyền cảm hứng + Auto-Director chuyển từ Bản vẽ Kỹ thuật 700 điểm sáng sang HDR Bờ Vịnh.</p>
+       <div class="show-actions">
+         <a class="btn-primary" href="?show=${pilot.slug}&amp;story=1">🎬 Trải Nghiệm Story Mode 3D Full ▶</a>
+       </div>
+     </div>
+   </article>`:''}
+   <div class="story-cards">${cardsHtml}</div>
+ `;
 }
 
 function renderGallery(cat){
@@ -940,19 +1157,32 @@ function renderGallery(cat){
 
 async function initCatalogFeatures(){
  try{
-   const cat=await readAsset('catalog.json');
+   const [cat,storiesData]=await Promise.all([
+     readAsset('catalog.json'),
+     readAsset('stories.json').catch(()=>null),
+   ]);
    galleryCatalog=cat;
+   storiesCatalog=storiesData;
+   renderShowSelect(cat);
    if(programKey==='gallery'){
      renderGallery(cat);
      return;
    }
-   renderQuickShows(cat);
+   if(programKey==='story'){
+     renderStoryHub(storiesData);
+     return;
+   }
+   activeStory=storiesData?.stories?.find(s=>s.slug===programKey)||null;
+   renderStoryBeats(activeStory);
+   if(show)updateStoryPlayback();
    const currentItem=cat.shows.find(s=>s.slug===programKey);
    if(currentItem?.lookbook?.length){
      const lbBtn=el('openLookbook');
-     lbBtn.hidden=false;
-     lbBtn.textContent='Xem Lookbook ('+currentItem.lookbook.length+')';
-     lbBtn.onclick=()=>openLookbookModal(currentItem,0);
+     if(lbBtn){
+       lbBtn.hidden=false;
+       lbBtn.textContent='Xem Lookbook ('+currentItem.lookbook.length+')';
+       lbBtn.onclick=()=>openLookbookModal(currentItem,0);
+     }
    }
  }catch(e){
    if(programKey==='gallery'){
@@ -963,7 +1193,7 @@ async function initCatalogFeatures(){
 }
 
 async function initWebGLStage(){
- if(flat || programKey==='gallery' || glReady || glFailed)return;
+ if(flat || programKey==='gallery' || programKey==='story' || glReady || glFailed)return;
  try{
    const mod=await import('./vendor/three-stage.mjs');
    glStage=mod.createCinemaStage(glHost);
@@ -984,6 +1214,10 @@ if(programKey==='gallery'){
  el('preview').hidden=true;
  el('galleryView').hidden=false;
  initCatalogFeatures();
+}else if(programKey==='story'){
+ el('preview').hidden=true;
+ if(el('storyView'))el('storyView').hidden=false;
+ initCatalogFeatures();
 }else if(programKey==='studio'){
  initCatalogFeatures();
  initWebGLStage();
@@ -999,6 +1233,7 @@ if(programKey==='gallery'){
    try{
      const itemShots=(program.shots&&program.shots.length)?program.shots:undefined;
      loadShow(await readAsset(program.file),itemShots);
+     if(storyUrlOn && glReady)syncModeUi();
      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
    }catch(e){
      el('facts').textContent='';el('status').textContent='Chưa tải được tiết mục. Hãy tải lại trang.';

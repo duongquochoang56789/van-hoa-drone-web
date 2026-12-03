@@ -1,0 +1,223 @@
+{
+  "format": "skyair.story.v1",
+  "brand": "Sky Air",
+  "stories": [
+    {
+      "slug": "humanity",
+      "title": "Ánh Sáng Không Bao Giờ Tắt — Hành Trình Nhân Loại",
+      "theme": "Truyền cảm hứng · Khát vọng chinh phục & Sáng tạo",
+      "tagline": "700 drone thật kể lại hàng triệu năm tiến hóa từ tia lửa đầu tiên đến kỷ nguyên AI.",
+      "durationLabel": "33 giây Video Pilot · 6:05 Show 3D",
+      "droneCount": 700,
+      "storyboard": "media/story/skyair_pilot_storyboard.jpg",
+      "videoFiles": [
+        "outputs/SkyAir-Story-Pilot/skyair_humanity_16x9.mp4",
+        "outputs/SkyAir-Story-Pilot/skyair_humanity_9x16.mp4"
+      ],
+      "beats": [
+        {
+          "start_s": 0.0,
+          "end_s": 84.7,
+          "peak_s": 82.0,
+          "chapter": "00 · Mở Màn Kỹ Thuật",
+          "quote_vi": "700 điểm sáng thật — không kỹ xảo ảo — chuẩn bị kể lại hành trình vĩ đại của nhân loại.",
+          "quote_en": "700 real Skybrush drones. One unbroken human story.",
+          "neon": false,
+          "stage_mode": "tech"
+        },
+        {
+          "start_s": 84.7,
+          "end_s": 95.2,
+          "peak_s": 93.7,
+          "chapter": "I · Kỷ Nguyên Khởi Nguyên",
+          "quote_vi": "Mọi nền văn minh đều bắt đầu từ một tia lửa dám thắp lên trong đêm tối.",
+          "quote_en": "Every civilization begins with a single spark in the dark.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 95.2,
+          "end_s": 122.9,
+          "peak_s": 121.4,
+          "chapter": "II · Văn Minh Cổ Đại",
+          "quote_vi": "Khi bàn tay con người nhỏ bé biết hợp lực, đá vô tri hóa thành kỳ quan bất tử.",
+          "quote_en": "United hands turn stone into timeless monuments.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 122.9,
+          "end_s": 151.8,
+          "peak_s": 150.3,
+          "chapter": "III · Cách Mạng Công Nghiệp",
+          "quote_vi": "Sức mạnh không đến từ bắp thịt — nó đến từ trí tuệ biết chế ngự hơi nước và bánh răng.",
+          "quote_en": "True power is forged when curiosity turns gears into motion.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 151.8,
+          "end_s": 180.5,
+          "peak_s": 179.0,
+          "chapter": "IV · Kỷ Nguyên Điện & Đô Thị",
+          "quote_vi": "Một bóng đèn bừng sáng, cả nhân loại bước ra khỏi giới hạn của màn đêm.",
+          "quote_en": "We lit the night — and built cities among the clouds.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 180.5,
+          "end_s": 219.4,
+          "peak_s": 217.9,
+          "chapter": "V · Chinh Phục Vũ Trụ",
+          "quote_vi": "Bầu trời từng là giới hạn — cho đến ngày ta biến nó thành đường băng.",
+          "quote_en": "The sky was never a ceiling. It was a runway.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 219.4,
+          "end_s": 302.9,
+          "peak_s": 301.4,
+          "chapter": "VI · Kỷ Nguyên AI & Tương Lai",
+          "quote_vi": "Công nghệ đỉnh cao nhất là công nghệ chạm vào trái tim và nâng bước con người.",
+          "quote_en": "Where human soul meets artificial intelligence, tomorrow begins.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 302.9,
+          "end_s": 365.2,
+          "peak_s": 306.0,
+          "chapter": "Hạ Cánh An Toàn",
+          "quote_vi": "700 cánh bay trở về mặt đất — khép lại bản giao hưởng ánh sáng Sky Air.",
+          "quote_en": "700 drones safely home — Sky Air Studio.",
+          "neon": false,
+          "stage_mode": "bay"
+        }
+      ]
+    },
+    {
+      "slug": "vietnam800",
+      "title": "Hồn Việt Giữa Trời Đêm",
+      "theme": "Bản sắc · Lịch sử & Tự hào dân tộc",
+      "tagline": "800 drone khắc họa mạch nguồn văn hiến từ Khuê Văn Các đến Phượng Hoàng vươn mình.",
+      "durationLabel": "5:00 Show 3D · 800 Drone",
+      "droneCount": 800,
+      "storyboard": "media/vietnam800/cover.jpg",
+      "beats": [
+        {
+          "start_s": 0.0,
+          "end_s": 78.8,
+          "peak_s": 76.0,
+          "chapter": "Khởi Bay 800 Điểm Sáng",
+          "quote_vi": "Tám trăm đốm lửa cất cánh, đánh thức ký ức nghìn năm văn hiến.",
+          "quote_en": "Eight hundred lights rising for a thousand years of heritage.",
+          "neon": false,
+          "stage_mode": "tech"
+        },
+        {
+          "start_s": 78.8,
+          "end_s": 91.8,
+          "peak_s": 90.0,
+          "chapter": "I · Khuê Văn Các",
+          "quote_vi": "Tri thức là ngọn đèn dẫn lối mọi thế hệ đất Việt.",
+          "quote_en": "Wisdom shines as an eternal constellation.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 91.8,
+          "end_s": 119.5,
+          "peak_s": 117.5,
+          "chapter": "II · Rồng Hoàng Kim",
+          "quote_vi": "Dòng máu Lạc Hồng vươn mình qua giông bão, kiêu hãnh giữa tầng không.",
+          "quote_en": "Born of dragon blood — soaring unbroken through the storm.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 119.5,
+          "end_s": 150.5,
+          "peak_s": 148.5,
+          "chapter": "III · Trống Đồng Chim Lạc",
+          "quote_vi": "Tiếng trống đồng vang vọng từ quá khứ, kết nối triệu trái tim hôm nay.",
+          "quote_en": "Ancient bronze drums echoing across the modern night sky.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 150.5,
+          "end_s": 300.8,
+          "peak_s": 175.0,
+          "chapter": "IV · Phượng Hoàng Tái Sinh",
+          "quote_vi": "Từ tro tàn thử thách, đôi cánh rực lửa mở ra kỷ nguyên vươn mình.",
+          "quote_en": "Rising brighter from every challenge.",
+          "neon": true,
+          "stage_mode": "bay"
+        }
+      ]
+    },
+    {
+      "slug": "gaoking",
+      "title": "Khi Năm Sức Mạnh Hợp Nhất",
+      "theme": "Đồng đội · Bứt phá giới hạn cùng nhau",
+      "tagline": "5 Siêu Thú tách biệt hợp lực thành Bách Thú Vương — ẩn dụ cho sức mạnh đoàn kết.",
+      "durationLabel": "6:30 Show 3D · 500 Drone",
+      "droneCount": 500,
+      "storyboard": "media/gaoking/cover.jpg",
+      "beats": [
+        {
+          "start_s": 0.0,
+          "end_s": 75.3,
+          "peak_s": 73.0,
+          "chapter": "Triệu Hồi Đội Hình",
+          "quote_vi": "Một cá thể có thể mạnh mẽ — nhưng một tập thể chung nhịp tim mới tạo nên kỳ tích.",
+          "quote_en": "One spark can shine. Together, we become invincible.",
+          "neon": false,
+          "stage_mode": "tech"
+        },
+        {
+          "start_s": 75.3,
+          "end_s": 118.5,
+          "peak_s": 83.9,
+          "chapter": "I · Lòng Dũng Cảm & Tầm Nhìn",
+          "quote_vi": "Trái tim sư tử dẫn đầu, đôi cánh đại bàng mở rộng tầm nhìn.",
+          "quote_en": "Heart of a lion, vision of the eagle.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 118.5,
+          "end_s": 217.4,
+          "peak_s": 172.2,
+          "chapter": "II · Tốc Độ & Bền Bỉ",
+          "quote_vi": "Vượt sóng dữ với sự sắc bén và đứng vững trước mọi va đập.",
+          "quote_en": "Swift through the tide, unyielding like iron.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 217.4,
+          "end_s": 241.2,
+          "peak_s": 239.7,
+          "chapter": "III · Tinh Thần Bứt Phá",
+          "quote_vi": "Năm bản sắc riêng biệt sẵn sàng hội tụ thành một ý chí duy nhất.",
+          "quote_en": "Five distinct strengths converging into one purpose.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 241.2,
+          "end_s": 390.9,
+          "peak_s": 268.7,
+          "chapter": "IV · Hợp Thể Bách Thú Vương",
+          "quote_vi": "Không ai đi một mình đến đỉnh cao — hợp nhất để chạm tới điều không thể.",
+          "quote_en": "United as one — nothing stands in our way.",
+          "neon": true,
+          "stage_mode": "bay"
+        }
+      ]
+    }
+  ]
+}
