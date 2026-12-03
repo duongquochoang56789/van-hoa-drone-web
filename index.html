@@ -31,6 +31,19 @@
 <p id="studioStatus" role="status"></p></fieldset></form>
 <form id="jsonForm" hidden><div class="row file-open"><button id="openJson" type="button">Mở tệp JSON</button><input id="jsonFile" type="file" accept=".json,application/json" hidden></div><label for="jsonText">Nội dung JSON</label><textarea id="jsonText" required spellcheck="false" placeholder="Dán toàn bộ JSON vào đây"></textarea><div class="row"><button type="submit" id="render">Dựng mô phỏng</button><button type="button" id="example">Điền mẫu Đông sang xuân</button></div><p id="feedback" role="status"></p></form>
 <div id="preview">
+  <div id="stageToolbar" class="stage-quickbar" hidden>
+    <div id="stageModes" class="stage-modes" role="group" aria-label="Chế độ hiển thị 3D">
+      <button type="button" data-mode="bay" aria-pressed="true">Bờ Vịnh</button>
+      <button type="button" data-mode="tech" aria-pressed="false">Kỹ Thuật</button>
+      <button type="button" data-mode="venue" aria-pressed="false">Thực Địa</button>
+      <button type="button" data-mode="2d" aria-pressed="false">2D</button>
+    </div>
+    <div class="stage-actions">
+      <button id="toggleNeon" class="neon-toggle" type="button" aria-pressed="true" title="Bật hoặc tắt quầng sáng Neon (Phím N)">Neon: Bật</button>
+      <button id="quickSyncBtn" class="sync-btn" type="button" hidden title="Phát đồng bộ từng giây theo giọng đọc thật của studio">🎙 Phát Đồng Bộ Giọng Đọc</button>
+      <button id="cinemaFull" class="cinema-btn cinema-btn-hero" type="button" title="Tự động căn góc đẹp nhất, thu phóng trọn vẹn và mở toàn màn hình (Phím C)">🎬 Xem Đẹp Nhất (Full)</button>
+    </div>
+  </div>
   <section class="stage" aria-label="Trình diễn 3D">
     <div id="skyGlHost" class="stage-gl" tabindex="0" hidden aria-label="Trình diễn 3D WebGL HDR. Kéo để xoay, cuộn để thu phóng."></div>
     <canvas id="sky" tabindex="0" aria-label="Kéo để xoay, vuốt hai ngón trên trackpad hoặc chụm hai ngón trên màn hình để thu phóng."></canvas>
@@ -49,10 +62,23 @@
   </nav>
   <div id="inspectorPanes" class="inspector-panes">
     <section class="inspector-pane" data-pane="visual">
-      <div id="stageToolbar" class="stage-toolbar" hidden><div id="stageModes" class="stage-modes" role="group" aria-label="Chế độ hiển thị 3D"><button type="button" data-mode="bay" aria-pressed="true">Đêm Bờ Vịnh (WebGL)</button><button type="button" data-mode="tech" aria-pressed="false">Kỹ Thuật (Lưới z=0)</button><button type="button" data-mode="venue" aria-pressed="false">Thực Địa Nền Đêm</button><button type="button" data-mode="2d" aria-pressed="false">Canvas 2D</button></div><div class="stage-actions"><button id="toggleNeon" class="neon-toggle" type="button" aria-pressed="true" title="Bật hoặc tắt quầng sáng Neon (Bloom) quanh điểm drone">Hiệu ứng Neon: Bật</button><button id="cinemaFull" class="cinema-btn" type="button" title="Tự động căn góc đẹp nhất, thu phóng trọn vẹn và mở toàn màn hình (Phím C)">🎬 Xem Đẹp Nhất (Full)</button></div></div>
-      <div id="angles" class="row"><button id="bestViewBtn" type="button">🎯 Góc Vàng</button><button id="audience" type="button" aria-pressed="false">Khán giả (1.7m)</button><button id="front">Chính diện</button><button id="oblique">Góc nghiêng</button><button id="side">Nhìn ngang</button><button id="back">Từ sau</button><button id="top">Từ trên</button><button id="below">Từ dưới</button></div>
-      <div class="row"><button id="farther" aria-label="Thu nhỏ">−</button><output id="zoomValue">1×</output><button id="closer" aria-label="Phóng to">+</button><button id="fit">Vừa khung</button><button id="toggleGrid" type="button" aria-pressed="true">Lưới mặt đất (z=0)</button><button id="toggleTrails" type="button" aria-pressed="false">Vệt quỹ đạo</button></div>
-      <p id="gestures">Kéo để xoay. Phím tắt: Space phát/dừng, C xem đẹp nhất toàn màn hình, N bật/tắt Neon, R đặt lại góc nhìn, F toàn màn hình.</p>
+      <div id="angles" class="row compact-bar">
+        <button id="bestViewBtn" type="button">🎯 Góc Vàng</button>
+        <button id="audience" type="button" aria-pressed="false">Khán giả 1.7m</button>
+        <select id="angleSelect" class="compact-select" aria-label="Góc máy khác">
+          <option value="">Góc máy khác…</option>
+          <option value="front">Chính diện</option>
+          <option value="oblique">Góc nghiêng</option>
+          <option value="side">Nhìn ngang</option>
+          <option value="back">Từ sau</option>
+          <option value="top">Từ trên</option>
+          <option value="below">Từ dưới</option>
+        </select>
+        <div class="zoom-pill" role="group" aria-label="Thu phóng"><button id="farther" type="button" aria-label="Thu nhỏ">−</button><output id="zoomValue">1×</output><button id="closer" type="button" aria-label="Phóng to">+</button><button id="fit" type="button">Vừa</button></div>
+        <button id="toggleGrid" type="button" aria-pressed="true">Lưới z=0</button>
+        <button id="toggleTrails" type="button" aria-pressed="false">Vệt bay</button>
+      </div>
+      <details class="tips-fold"><summary>Phím tắt &amp; mẹo điều khiển</summary><p id="gestures">Kéo để xoay, cuộn để thu phóng. Phím tắt: Space phát/dừng, C xem đẹp nhất toàn màn hình, N bật/tắt Neon, R đặt lại góc nhìn, F toàn màn hình.</p></details>
     </section>
     <section class="inspector-pane" data-pane="story" hidden>
       <div class="row story-controls">
