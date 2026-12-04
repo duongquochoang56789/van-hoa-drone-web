@@ -3,6 +3,87 @@
   "brand": "Sky Air",
   "stories": [
     {
+      "slug": "proposal-500",
+      "title": "Marry Me · Lời Cầu Hôn Ánh Sáng (5 Hồi Cảm Động)",
+      "theme": "Cầu Hôn & Tình Yêu · Định Mệnh, Lời Hứa & Chung Đôi",
+      "tagline": "500 điểm sáng thật kể trọn câu chuyện cầu hôn 5 hồi giàu cảm xúc — từ hai vòng quỹ đạo tìm thấy nhau, khoảnh khắc chạm tay “MARRY ME”, chiếc nhẫn trượt vào ngón áp út “I ♥ DO” đến vũ điệu đầu tiên dưới pháo hoa.",
+      "durationLabel": "5 Hồi Cảm Động · 500 Drone 2.5D · Hoạt Ảnh Sống Động",
+      "droneCount": 500,
+      "storyboard": "media/proposal-500/lb_00_proposal_500_proof.png",
+      "beats": [
+        {
+          "start_s": 0.0,
+          "end_s": 101.0,
+          "peak_s": 95.0,
+          "chapter": "00 · Khởi Bay 500 Ánh Sao",
+          "quote_vi": "Giữa bầu trời đêm bình yên như bao buổi tối khác, năm trăm ánh sao lặng lẽ cất cánh — mang theo một bí mật chỉ dành riêng cho một người.",
+          "quote_en": "On what seemed like an ordinary night, five hundred stars rise quietly — carrying a secret meant for one heart alone.",
+          "neon": false,
+          "stage_mode": "tech"
+        },
+        {
+          "start_s": 101.0,
+          "end_s": 204.7,
+          "peak_s": 178.8,
+          "chapter": "Hồi I · Định Mệnh Giao Nhau — Trái Tim & Hai Vòng Quỹ Đạo",
+          "quote_vi": "Giữa hàng triệu ngã rẽ của cuộc đời, hai vòng quỹ đạo từng đi ngược chiều bỗng giao nhau tại một nhịp đập trái tim — nơi mọi khoảng cách đều tan biến.",
+          "quote_en": "Out of a million wandering paths, two counter-spinning orbits cross around a single beating heart.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 204.7,
+          "end_s": 288.8,
+          "peak_s": 266.3,
+          "chapter": "Hồi II · Khoảnh Khắc Chạm Tay & Lời Cầu Hôn “MARRY ME”",
+          "quote_vi": "Khi hai bàn tay vươn qua mọi ngập ngừng để chạm nhẹ đầu ngón tay vào nhau, cả bầu trời đêm bừng sáng câu hỏi quan trọng nhất cuộc đời: MARRY ME?",
+          "quote_en": "Two hands cross the distance until their fingertips spark — and the night sky asks the question of a lifetime: MARRY ME?",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 288.8,
+          "end_s": 410.0,
+          "peak_s": 361.9,
+          "chapter": "Hồi III · Mở Hộp Nhẫn Kim Cương — Ánh Sáng Tinh Khiết",
+          "quote_vi": "Chiếc hộp nhung từ từ hé mở, nâng viên kim cương tinh khiết lên giữa 24 tia hào quang — gói trọn tất cả những năm tháng đã qua và cả tương lai phía trước.",
+          "quote_en": "The velvet box opens slowly, lifting a radiant solitaire diamond amidst twenty-four rays of promise.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 410.0,
+          "end_s": 475.8,
+          "peak_s": 460.0,
+          "chapter": "Hồi IV · Đeo Nhẫn Vào Ngón Áp Út — Lời Đồng Ý “I ♥ DO”",
+          "quote_vi": "Chiếc nhẫn lướt nhẹ qua đầu ngón tay và nằm gọn trên ngón áp út — khoảnh khắc cái gật đầu vỡ òa hóa thành ba chữ thiêng liêng rực sáng giữa trời: I ♥ DO.",
+          "quote_en": "The diamond ring glides smoothly onto the ring finger as tearful joy lights up the sky: I ♥ DO.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 475.8,
+          "end_s": 671.5,
+          "peak_s": 632.4,
+          "chapter": "Hồi V · Vũ Điệu Đầu Tiên Dưới Pháo Hoa — Chung Đôi Trọn Đời",
+          "quote_vi": "Trong vòng tay siết chặt và vũ điệu đầu tiên của hai người vừa đính ước, pháo hoa ánh sáng bung nở khắp bầu trời như lời chúc phúc cho hành trình trăm năm.",
+          "quote_en": "Wrapped in their first waltz under blooming aerial fireworks, two lives step into forever together.",
+          "neon": true,
+          "stage_mode": "bay"
+        },
+        {
+          "start_s": 671.5,
+          "end_s": 888.9,
+          "peak_s": 678.0,
+          "chapter": "Hạ Cánh Bình An",
+          "quote_vi": "Năm trăm ngọn đèn trở về mặt đất an toàn — nhưng khoảnh khắc nói lời đồng ý đêm nay sẽ sáng mãi suốt cả cuộc đời.",
+          "quote_en": "Five hundred lights return softly home — while tonight's YES shines on forever.",
+          "neon": false,
+          "stage_mode": "bay"
+        }
+      ]
+    },
+    {
       "slug": "entrepreneur",
       "title": "Nhật Ký Người Khởi Nghiệp: Từ Nợ Nần Đến Lòng Biết Ơn",
       "theme": "Truyền cảm hứng · Nghị lực, Đồng hành & Lòng biết ơn",
