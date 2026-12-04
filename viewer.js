@@ -9,11 +9,94 @@ const storyUrlOn=new URLSearchParams(location.search).get('story')==='1';
 let storiesCatalog=null,activeStory=null,storySubEnabled=storyUrlOn,autoDirectorEnabled=storyUrlOn,lastBeatIdx=-1,activeInspectorTab=storyUrlOn?'story':'visual';
 const glStartTime=performance.now();
 let glPosBuf=null,glColBuf=null,glTrailPosBuf=null,glTrailColBuf=null,glPickIdx=-1,glShowBounds=null;
+
+const OPTICS_STORAGE_KEY='skyair_optics_v1';
+const OPTICS_DEFAULTS={mode:'powerlaw',powerExp:0.40,corePx:5.0,haloPx:18.0,glowPower:0.32,splitCompare:false,splitRatio:0.5};
+const OPTICS_PRESETS={
+ balanced:{mode:'powerlaw',powerExp:0.40,corePx:5.0,haloPx:18.0,glowPower:0.32},
+ gallery:{mode:'gallery',powerExp:0.00,corePx:5.0,haloPx:18.0,glowPower:0.30},
+ audience:{mode:'powerlaw',powerExp:0.68,corePx:4.6,haloPx:14.0,glowPower:0.24},
+ bright:{mode:'powerlaw',powerExp:0.25,corePx:5.8,haloPx:22.0,glowPower:0.42},
+};
+const opticsState=(()=>{
+ let st={...OPTICS_DEFAULTS};
+ try{
+   const saved=JSON.parse(localStorage.getItem(OPTICS_STORAGE_KEY)||'null');
+   if(saved&&typeof saved==='object')st={...st,...saved,splitCompare:false};
+ }catch(_){}
+ const sp=new URLSearchParams(location.search);
+ const om=sp.get('optics');
+ if(om&&['powerlaw','gallery','classic'].includes(om))st.mode=om;
+ if(sp.get('compare')==='1')st.splitCompare=true;
+ return st;
+})();
+let opticsLabOpen=Boolean(opticsState.splitCompare);
+function zoomToSliderVal(z){
+ const lo=Math.log(0.18),hi=Math.log(6.0);
+ return Math.max(0,Math.min(100,((Math.log(Math.max(0.18,Math.min(6.0,z)))-lo)/(hi-lo))*100));
+}
+function sliderValToZoom(v){
+ const lo=Math.log(0.18),hi=Math.log(6.0);
+ return Math.exp(lo+(Math.max(0,Math.min(100,v))/100)*(hi-lo));
+}
+function updateOpticsTelemetry(){
+ const tel=el('opticsTelemetry');
+ if(!tel)return;
+ const showTel=usingWebGL()&&(opticsState.splitCompare||opticsLabOpen);
+ tel.hidden=!showTel;
+ if(!showTel||!glStage?.getOpticsTelemetry)return;
+ const t=glStage.getOpticsTelemetry();
+ const zTxt=(zoom<1?zoom.toFixed(2):zoom.toFixed(1))+'×';
+ if(opticsState.splitCompare){
+   const autoTxt=t.autoGlowFactor<0.98?` · Auto-Hãm ${Math.round(t.autoGlowFactor*100)}% (@${t.nnPx.toFixed(1)}px)`:'';
+   tel.textContent=`Cự ly ~${Math.round(t.cameraDist)}m (${zTxt}) · Trái Fixed: ${t.leftCorePx.toFixed(1)}/${t.leftHaloPx.toFixed(1)}px · Phải Power-Law: ${t.rightCorePx.toFixed(1)}/${t.rightHaloPx.toFixed(1)}px${autoTxt}`;
+ }else{
+   const lbl=t.mode==='gallery'?'Fixed-Pixel':t.mode==='classic'?'Linear 1/d':'Power-Law';
+   const autoTxt=(t.mode==='powerlaw'&&t.autoGlowFactor<0.98)?` · Mật độ ${t.nnPx.toFixed(1)}px (Auto-Hãm ${Math.round(t.autoGlowFactor*100)}%)`:'';
+   tel.textContent=`${lbl} · Cự ly ~${Math.round(t.cameraDist)}m (${zTxt}) · Core ${t.rightCorePx.toFixed(1)}px / Halo ${t.rightHaloPx.toFixed(1)}px · ${t.droneCount} drone${autoTxt}`;
+ }
+}
+function syncOpticsUi(){
+ const bar=el('opticsToolbar'),lab=el('opticsLab'),splitOv=el('splitCompareOverlay');
+ const useGl=usingWebGL();
+ if(bar)bar.hidden=flat||programKey==='gallery'||programKey==='story'||!useGl;
+ if(lab)lab.hidden=flat||programKey==='gallery'||programKey==='story'||!useGl||!opticsLabOpen;
+ if(splitOv)splitOv.hidden=!useGl||!opticsState.splitCompare;
+ if(el('splitDivider'))el('splitDivider').style.left=(opticsState.splitRatio*100).toFixed(2)+'%';
+ if(el('splitLabelRight'))el('splitLabelRight').textContent=(opticsState.mode==='classic'?'Linear 1/d · Sky Air ▶':'Soft Power-Law + ACES · Sky Air ▶');
+ document.querySelectorAll('#opticsModes button[data-optics]').forEach(b=>{
+   b.setAttribute('aria-pressed',String(b.dataset.optics===opticsState.mode));
+ });
+ if(el('toggleSplitCompare')){
+   el('toggleSplitCompare').setAttribute('aria-pressed',String(opticsState.splitCompare));
+   el('toggleSplitCompare').textContent=opticsState.splitCompare?'⇄ So sánh: Bật':'⇄ So sánh Song Song';
+ }
+ if(el('toggleOpticsLab'))el('toggleOpticsLab').setAttribute('aria-pressed',String(opticsLabOpen));
+ if(el('hudCompare')){
+   el('hudCompare').setAttribute('aria-pressed',String(opticsState.splitCompare));
+   el('hudCompare').textContent=opticsState.splitCompare?'So sánh: Bật':'So sánh: Tắt';
+ }
+ if(el('optPowerExp')){el('optPowerExp').value=opticsState.powerExp;el('optPowerExpVal').textContent=opticsState.powerExp.toFixed(2)}
+ if(el('optCorePx')){el('optCorePx').value=opticsState.corePx;el('optCorePxVal').textContent=opticsState.corePx.toFixed(1)+' px'}
+ if(el('optHaloPx')){el('optHaloPx').value=opticsState.haloPx;el('optHaloPxVal').textContent=opticsState.haloPx.toFixed(1)+' px'}
+ if(el('optGlowPower')){el('optGlowPower').value=opticsState.glowPower;el('optGlowPowerVal').textContent=opticsState.glowPower.toFixed(2)}
+ document.querySelectorAll('#opticsLab .optics-presets button[data-preset]').forEach(b=>{
+   const p=OPTICS_PRESETS[b.dataset.preset];
+   const active=Boolean(p&&p.mode===opticsState.mode&&Math.abs(p.powerExp-opticsState.powerExp)<0.015&&Math.abs(p.corePx-opticsState.corePx)<0.15&&Math.abs(p.haloPx-opticsState.haloPx)<0.3);
+   b.setAttribute('aria-pressed',String(active));
+ });
+ if(useGl&&glStage?.setOptics)glStage.setOptics(opticsState);
+ updateOpticsTelemetry();
+}
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 13 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 16 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  story:{title:'Sky Air Storytelling — Kể Chuyện Bằng Ánh Sáng',synopsis:'Biến đội hình drone thật thành tác phẩm truyền cảm hứng với kịch bản lời dẫn đồng bộ, góc máy Auto-Director và nhạc nền Ambient.',shots:[]},
+ sketch:{title:'Phác Thảo Nét → Đội Hình Drone (Line-Art Studio)',synopsis:'Vẽ nét đơn hoặc tự tách đường tâm ảnh để rải 400 drone chuẩn tỉ lệ đường cong, khóa đều bước nhảy và triệt tiêu điểm thừa trước khi bay.',autoFit:true,defaultSpeed:1,shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ 'ironman-ai-400':{file:'ironman-ai-400.json',autoFit:true,defaultSpeed:5,title:'Iron Man AI · 4-Hồi Line-Art 2.5D (400 Drone · Skybrush)',synopsis:'Phương án tối ưu 400 Drone gom trọn 4 Hồi AI (khóa màu mắt/lõi cyan & gộp viền thoáng · step 3.3–3.6 m): Lò Phản Ứng Mark 85 → Bàn Tay Nạp Lõi → Bắn Tia Repulsor → Cú Tiếp Đất Siêu Anh Hùng (CV 0.15–0.18 · min 2.28 m · Auto Density-Aware WebGL · Đạt 100% Skybrush).',shots:[]},
+ 'ironman-ai':{file:'ironman-ai-700.json',autoFit:true,defaultSpeed:5,title:'Iron Man AI · 4-Hồi Line-Art 2.5D (700 Drone · Skybrush)',synopsis:'Show trình diễn liên hoàn 4 hồi 700 Drone từ 4 tác phẩm AI Line-Art (khử watermark + Skeleton 1-px + tách màu cục bộ chống lem + nổi khối 2.5D): Lò Phản Ứng Hồ Quang → Bàn Tay Nạp Lõi → Cú Bắn Tia Repulsor → Cú Tiếp Đất Siêu Anh Hùng (CV 0.13–0.17 · min 2.18m · Đạt 100% Skybrush Outdoor).',shots:[]},
+ ironman:{file:'ironman-500.json',autoFit:true,defaultSpeed:5,title:'Iron Man Mark 85 · Line-Art 3D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn Line-Art + Equal Arc-Length (CV 0.09–0.14 · 0% điểm thừa): Lò Phản Ứng Hồ Quang 3D → Mặt Nạ Chiến Giáp Mark 85 uốn khối 3D → Tư Thế Bắn Tia Repulsor → Chuyến Bay Siêu Thanh (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
  entrepreneur:{file:'entrepreneur-700.json',autoFit:true,defaultSpeed:5,title:'Nhật Ký Người Khởi Nghiệp 2.5D (700 Drone · Skybrush)',synopsis:'Hành trình 6 hồi cảm xúc từ nợ nần đến lòng biết ơn bằng 700 Drone 2.5D: Khởi Nghiệp & Máy Bay Giấy (2700K) → Xiềng Xích Nợ Nần (5600K) → Những Bàn Tay Trong Bóng Tối (2800K) → Ngày Đêm Gây Dựng (3000K) → Phá Tan Xiềng Xích & Đô Thị (3200K) → Vòng Tay Biết Ơn & Đèn Trời (2600K).',shots:[]},
  humanity:{file:'humanity-700.json',autoFit:true,defaultSpeed:5,title:'Hành Trình Nhân Loại 2.5D (700 Drone · Skybrush)',synopsis:'Hành trình tiến bộ của nhân loại qua 6 thời kỳ bằng 700 Drone 2.5D Smart Sampler: Ngọn Lửa Khởi Nguyên → Kim Tự Tháp Cổ Đại → Đầu Máy Công Nghiệp → Bóng Đèn Kỷ Nguyên Điện → Tên Lửa Vũ Trụ → Kết Nối Nhân Loại & AI.',shots:[]},
  halloween:{file:'halloween-500.json',autoFit:true,defaultSpeed:5,title:'Đêm Hội Halloween 2.5D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn 2.5D nổi khối bằng Smart Sampler Blue-Noise: Bí Ngô Jack-o’-Lantern → Phù Thủy Cưỡi Chổi → Lâu Đài Ma & Đàn Dơi → Đầu Lâu Hồn Ma (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
@@ -51,7 +134,7 @@ el('clock').textContent='—';
 el('scene').textContent='';
 stageBox.setAttribute('aria-label','Trình diễn '+(flat?'2D':'3D'));
 document.body.classList.toggle('noel',programKey!=='tet');
-const isCreatePage=programKey==='studio'||programKey==='import';
+const isCreatePage=programKey==='sketch'||programKey==='studio'||programKey==='import';
 const navTarget=programKey==='gallery'?'[data-program="gallery"]':programKey==='story'?'[data-program="story"]':isCreatePage?'[data-nav="create"]':'[data-nav="stage"]';
 document.querySelector(navTarget)?.setAttribute('aria-current','page');
 if(el('createTabs')){
@@ -92,17 +175,20 @@ function syncModeUi(){
    glStage.setMode(stageMode,getBackplateUrl());
    glStage.setShowGrid(showGrid);
    glStage.setNeon(showNeon);
+   if(glStage.setOptics)glStage.setOptics(opticsState);
    glStage.resize();
  }
+ syncOpticsUi();
  if(badge){
    if(flat){
      badge.hidden=showNeon;
      if(!showNeon)badge.textContent='Canvas 2D · Tắt Neon';
    }else{
-     badge.hidden=false;
-     if(useGl){
-       badge.textContent=stageMode==='bay'?(showNeon?'WebGL HDR · Bờ Vịnh':'WebGL Sắc Nét · Bờ Vịnh'):stageMode==='tech'?(showNeon?'WebGL · Kỹ Thuật z=0':'WebGL Sắc Nét · z=0'):(showNeon?'WebGL · Thực Địa':'WebGL Sắc Nét · Thực Địa');
-     }else{
+     badge.hidden=useGl&&opticsState.splitCompare;
+     if(useGl&&!opticsState.splitCompare){
+       const optTag=opticsState.mode==='gallery'?'Fixed-Pixel':opticsState.mode==='classic'?'Linear 1/d':'Power-Law ACES';
+       badge.textContent=(stageMode==='bay'?(showNeon?'WebGL HDR · Bờ Vịnh':'WebGL Sắc Nét · Bờ Vịnh'):stageMode==='tech'?(showNeon?'WebGL · Kỹ Thuật z=0':'WebGL Sắc Nét · z=0'):(showNeon?'WebGL · Thực Địa':'WebGL Sắc Nét · Thực Địa'))+' · '+optTag;
+     }else if(!useGl){
        badge.textContent=showNeon?'Canvas 2D':'Canvas 2D · Tắt Neon';
      }
    }
@@ -403,7 +489,7 @@ function resetZoom(){
   zoom=1;focusId=null;glPickIdx=-1;anchor=[.5,.5];
 }
 function zoomAt(factor,x,y){
-  const minZ=usingWebGL()?0.55:1;
+  const minZ=usingWebGL()?0.18:1;
   const next=Math.max(minZ,Math.min(maxZoom,zoom*factor));
   if(next===zoom)return;
   if(usingWebGL()){
@@ -437,6 +523,21 @@ stageBox.addEventListener('wheel',e=>{
   const unit=e.deltaMode===1?16:e.deltaMode===2?stageBox.clientHeight:1;
   const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
   zoomAt(Math.exp(-delta*(e.ctrlKey?.012:.0035)),...localPoint(e));
+},{passive:false});
+let safariGestureScale=1;
+stageBox.addEventListener('gesturestart',e=>{
+  e.preventDefault();
+  safariGestureScale=e.scale||1;
+},{passive:false});
+stageBox.addEventListener('gesturechange',e=>{
+  e.preventDefault();
+  const s=e.scale||1;
+  if(safariGestureScale>0&&s>0){
+    const factor=s/safariGestureScale;
+    safariGestureScale=s;
+    const pt=(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))?localPoint(e):[stageBox.clientWidth*0.5,stageBox.clientHeight*0.5];
+    zoomAt(factor,pt[0],pt[1]);
+  }
 },{passive:false});
 function centralZoom(factor){
   zoomAt(factor,stageBox.clientWidth*anchor[0],stageBox.clientHeight*anchor[1]);
@@ -526,7 +627,8 @@ function draw(){
    el('clock').textContent=fmtClock(time,show.duration_s);
  }
  el('time').value=time;
- el('zoomValue').textContent=zoom.toFixed(1).replace('.',',')+'×';el('farther').disabled=zoom<=(usingWebGL()?0.56:1.0);el('closer').disabled=zoom===maxZoom;
+ el('zoomValue').textContent=(zoom<1?zoom.toFixed(2):zoom.toFixed(1)).replace('.',',')+'×';el('farther').disabled=zoom<=(usingWebGL()?0.185:1.0);el('closer').disabled=zoom===maxZoom;
+ if(el('opticsZoomSlider'))el('opticsZoomSlider').value=zoomToSliderVal(zoom).toFixed(1);
  for(const [id,[a,b]] of Object.entries(views))if(el(id))el(id).setAttribute('aria-pressed',String(!audienceMode&&Math.abs(a-yaw)<.001&&Math.abs(b-pitch)<.001));
  if(el('angleSelect')){
    let matched='';
@@ -566,6 +668,7 @@ function draw(){
    glStage.updateFrame(glPosBuf,glColBuf,n,doTrails?glTrailPosBuf:null,doTrails?glTrailColBuf:null,tVerts);
    glStage.setCamera(yaw,pitch,zoom,audienceMode,stageMode==='venue');
    glStage.render((performance.now()-glStartTime)*0.001);
+   updateOpticsTelemetry();
    el('focus').textContent=(zoom>=3 && glPickIdx>=0 && tracks[glPickIdx])?'Drone #'+tracks[glPickIdx].id:'';
    updateStoryPlayback();
    syncHudState();
@@ -710,6 +813,7 @@ if(el('hudBestView'))el('hudBestView').onclick=()=>{
 };
 if(el('hudAudience'))el('hudAudience').onclick=()=>{el('audience')?.click();wakeCinemaHud()};
 if(el('hudNeon'))el('hudNeon').onclick=()=>{el('toggleNeon')?.click();wakeCinemaHud()};
+if(el('hudCompare'))el('hudCompare').onclick=()=>{el('toggleSplitCompare')?.click();wakeCinemaHud()};
 if(el('cinemaHud')){
  ['pointerdown','mousedown','touchstart','wheel'].forEach(ev=>{
    el('cinemaHud').addEventListener(ev,e=>{e.stopPropagation();wakeCinemaHud()},{passive:true});
@@ -731,11 +835,127 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&cinemaFull){e.preventDefault();exitCinemaFullscreen();return}
  if(tag==='INPUT'||tag==='TEXTAREA'||e.target===canvas||e.target===glHost)return;
  if(e.code==='Space'&&show){e.preventDefault();play(!playing)}
+ else if(e.key==='v'||e.key==='V'){el('toggleSplitCompare')?.click()}
  else if(e.key==='c'||e.key==='C'){el('cinemaFull')?.click()}
  else if(e.key==='n'||e.key==='N'){el('toggleNeon')?.click()}
  else if(e.key==='r'||e.key==='R'){resetZoom();homeAngle();draw()}
  else if(e.key==='f'||e.key==='F'){el('cinemaFull')?.click()}
 });
+
+// Optics Lab, Split-Screen Divider & Preset Bindings
+function applyOpticsChange(){
+ syncModeUi();
+ draw();
+ ensureIdleLoop();
+}
+document.querySelectorAll('#opticsModes button[data-optics]').forEach(b=>{
+ b.onclick=()=>{
+   opticsState.mode=b.dataset.optics;
+   if(opticsState.mode==='gallery'){
+     opticsState.powerExp=0;opticsState.corePx=5.0;opticsState.haloPx=18.0;opticsState.glowPower=0.30;
+   }else if(opticsState.mode==='powerlaw'&&opticsState.powerExp<0.05){
+     opticsState.powerExp=OPTICS_DEFAULTS.powerExp;
+   }
+   applyOpticsChange();
+ };
+});
+if(el('toggleSplitCompare')){
+ el('toggleSplitCompare').onclick=()=>{
+   opticsState.splitCompare=!opticsState.splitCompare;
+   if(opticsState.splitCompare)opticsLabOpen=true;
+   applyOpticsChange();
+ };
+}
+if(el('toggleOpticsLab')){
+ el('toggleOpticsLab').onclick=()=>{
+   opticsLabOpen=!opticsLabOpen;
+   syncOpticsUi();
+ };
+}
+if(el('opticsZoomSlider')){
+ el('opticsZoomSlider').oninput=e=>{
+   zoom=sliderValToZoom(Number(e.target.value));
+   draw();
+ };
+}
+document.querySelectorAll('#opticsLab .optics-zoom-jumps button[data-zoom]').forEach(b=>{
+ b.onclick=()=>{
+   zoom=Number(b.dataset.zoom)||1;
+   draw();
+ };
+});
+document.querySelectorAll('#opticsLab .optics-presets button[data-preset]').forEach(b=>{
+ b.onclick=()=>{
+   const p=OPTICS_PRESETS[b.dataset.preset];
+   if(!p)return;
+   Object.assign(opticsState,p);
+   applyOpticsChange();
+ };
+});
+[['optPowerExp','powerExp'],['optCorePx','corePx'],['optHaloPx','haloPx'],['optGlowPower','glowPower']].forEach(([id,key])=>{
+ if(!el(id))return;
+ el(id).oninput=e=>{
+   opticsState[key]=Number(e.target.value);
+   if(key==='powerExp'&&opticsState.mode==='gallery'&&opticsState.powerExp>0.01)opticsState.mode='powerlaw';
+   applyOpticsChange();
+ };
+});
+if(el('saveOpticsDefault')){
+ el('saveOpticsDefault').onclick=()=>{
+   try{
+     localStorage.setItem(OPTICS_STORAGE_KEY,JSON.stringify({
+       mode:opticsState.mode,powerExp:opticsState.powerExp,corePx:opticsState.corePx,haloPx:opticsState.haloPx,glowPower:opticsState.glowPower,splitRatio:opticsState.splitRatio
+     }));
+     if(el('opticsSavedMsg'))el('opticsSavedMsg').textContent='✓ Đã lưu làm mặc định trình duyệt';
+   }catch(_){}
+ };
+}
+if(el('resetOpticsDefault')){
+ el('resetOpticsDefault').onclick=()=>{
+   try{localStorage.removeItem(OPTICS_STORAGE_KEY)}catch(_){}
+   Object.assign(opticsState,{...OPTICS_DEFAULTS,splitCompare:opticsState.splitCompare,splitRatio:opticsState.splitRatio});
+   if(el('opticsSavedMsg'))el('opticsSavedMsg').textContent='Đã khôi phục thông số chuẩn';
+   applyOpticsChange();
+ };
+}
+if(el('copyOpticsJson')){
+ el('copyOpticsJson').onclick=async()=>{
+   const payload=JSON.stringify({mode:opticsState.mode,powerExp:opticsState.powerExp,corePx:opticsState.corePx,haloPx:opticsState.haloPx,glowPower:opticsState.glowPower},null,2);
+   try{await navigator.clipboard.writeText(payload);if(el('opticsSavedMsg'))el('opticsSavedMsg').textContent='✓ Đã copy JSON';}
+   catch(_){if(el('opticsSavedMsg'))el('opticsSavedMsg').textContent=payload}
+ };
+}
+if(el('splitDivider')){
+ const divEl=el('splitDivider');
+ let splitDragId=null;
+ const moveSplit=e=>{
+   const box=stageBox.getBoundingClientRect();
+   if(box.width<=0)return;
+   opticsState.splitRatio=Math.max(0.05,Math.min(0.95,(e.clientX-box.left)/box.width));
+   divEl.style.left=(opticsState.splitRatio*100).toFixed(2)+'%';
+   if(glStage?.setOptics)glStage.setOptics(opticsState);
+   draw();
+ };
+ const startDrag=e=>{
+   if(e.button!==0)return;
+   e.stopPropagation();e.preventDefault();
+   splitDragId=e.pointerId;
+   stageBox.classList.add('is-dragging-split');
+   divEl.setPointerCapture(e.pointerId);
+   moveSplit(e);
+ };
+ const endDrag=e=>{
+   if(splitDragId===null)return;
+   e.stopPropagation();
+   splitDragId=null;
+   stageBox.classList.remove('is-dragging-split');
+ };
+ divEl.addEventListener('pointerdown',startDrag);
+ divEl.addEventListener('pointermove',e=>{if(splitDragId===e.pointerId){e.stopPropagation();moveSplit(e)}});
+ divEl.addEventListener('pointerup',endDrag);
+ divEl.addEventListener('pointercancel',endDrag);
+ divEl.addEventListener('lostpointercapture',endDrag);
+}
 new ResizeObserver(()=>{if(glStage)glStage.resize();draw()}).observe(stageBox);
 document.addEventListener('visibilitychange',()=>{previous=null;if(document.hidden&&audioOn)stopAmbientAudio()});
 
@@ -1110,7 +1330,7 @@ function shortenSceneLabel(name){
 
 function loadShow(data,shots,plan=null){
  const parsed=prepare(data);
- if(programKey==='import'||programKey==='studio'||program.autoFit){
+ if(programKey==='sketch'||programKey==='import'||programKey==='studio'||program.autoFit){
    importBounds={center:parsed.center,diameter:Math.max(1,Math.hypot(...parsed.span))};
  }
  currentPlan=plan;lastAudit=null;lastBeatIdx=-1;el('safetyPanel').hidden=true;
@@ -1140,8 +1360,8 @@ function loadShow(data,shots,plan=null){
  ensureIdleLoop();
  requestAnimationFrame(()=>{syncModeUi();draw();ensureIdleLoop()});
 
- if(['entrepreneur','humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import'].includes(programKey)){
-   runSafetyAudit(programKey!=='import');
+ if(['ironman','entrepreneur','humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import','sketch'].includes(programKey)){
+   runSafetyAudit(programKey!=='import'&&programKey!=='sketch');
  }
 }
 
@@ -1367,6 +1587,10 @@ if(programKey==='gallery'){
  el('preview').hidden=true;
  if(el('storyView'))el('storyView').hidden=false;
  initCatalogFeatures();
+}else if(programKey==='sketch'){
+ initCatalogFeatures();
+ initWebGLStage();
+ if(typeof enableSketchStudio==='function')enableSketchStudio();
 }else if(programKey==='studio'){
  initCatalogFeatures();
  initWebGLStage();

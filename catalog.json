@@ -1,7 +1,162 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 13,
+  "count": 16,
   "shows": [
+    {
+      "slug": "ironman-ai-400",
+      "title": "Iron Man AI · 4-Hồi Tối Ưu (400 Drone)",
+      "subtitle": "400 Drone · Chuẩn Nét Thoáng & Khóa Màu Trọng Tâm · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "ironman-ai-400.json",
+      "cover": "media/ironman-ai-400/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 400,
+      "durationS": 430.4,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Phương án 400 Drone tối ưu cho cả 4 Hồi AI (bước nhảy 3.3–3.6 m, khoảng hở an toàn 2.67–2.72 m, ưu tiên khóa mắt/lõi cyan & vàng kim + Auto Density-Aware WebGL): Lò Phản Ứng Mark 85 → Bàn Tay Nạp Lõi → Bắn Tia Repulsor → Cú Tiếp Đất Siêu Anh Hùng · Đạt 100% Skybrush Outdoor.",
+      "badges": [
+        "400 Drone (Tối Ưu 80/20)",
+        "CV 0.15–0.18",
+        "Auto-Hãm Chói WebGL",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Ảnh AI → Skeleton → 400 Drone → HDR (4 Hồi)",
+          "src": "media/ironman-ai-400/lb_00_ai_4act_400_proof.png"
+        },
+        {
+          "label": "Chính diện 400 Drone (X–Z)",
+          "src": "media/ironman-ai-400/lb_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D 400 Drone",
+          "src": "media/ironman-ai-400/lb_02_3d_sheet.png"
+        },
+        {
+          "label": "Chuyển động & Biến hình Morph",
+          "src": "media/ironman-ai-400/lb_03_motion_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 400 Drone",
+          "src": "media/ironman-ai-400/lb_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 400 Drone",
+        "Hồi 1 · Lò Phản Ứng Hồ Quang (Mark 85 · 400 Drone) — 2.5D",
+        "Hồi 2 · Bàn Tay Nạp Lõi Repulsor (Chính Diện · 400 Drone) — 2.5D",
+        "Hồi 3 · Cú Bắn Tia Repulsor Toàn Lực (Góc Nghiêng · 400 Drone) — 2.5D",
+        "Hồi 4 · Cú Tiếp Đất Siêu Anh Hùng (3-Point Landing · 400 Drone) — 2.5D",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "ironman-ai",
+      "title": "Iron Man AI · 4-Hồi Line-Art 2.5D",
+      "subtitle": "700 Drone · 4 Hồi Liên Hoàn Từ Ảnh AI · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "ironman-ai-700.json",
+      "cover": "media/ironman-ai/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 700,
+      "durationS": 495.0,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Show trình diễn liên hoàn 4 hồi 700 Drone từ 4 ảnh Line-Art AI của anh (khử watermark + Skeleton 1-px ở 560px + tách màu cục bộ chống lem + nổi khối 2.5D): Lò Phản Ứng Mark 85 → Bàn Tay Nạp Lõi → Bắn Tia Repulsor Toàn Lực → Cú Tiếp Đất Siêu Anh Hùng (CV 0.13–0.17 · min 2.18 m · Đạt 100% Skybrush Outdoor).",
+      "badges": [
+        "700 Drone (4 Hồi AI)",
+        "CV 0.13–0.17",
+        "Đỏ–Vàng–Cyan 2.5D",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Ảnh AI → Skeleton → 700 Drone → HDR (4 Hồi)",
+          "src": "media/ironman-ai/lb_00_ai_4act_pipeline_proof.png"
+        },
+        {
+          "label": "Chính diện 4 Hồi (X–Z)",
+          "src": "media/ironman-ai/lb_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D 4 Hồi",
+          "src": "media/ironman-ai/lb_02_3d_sheet.png"
+        },
+        {
+          "label": "Chuyển động & Biến hình Morph",
+          "src": "media/ironman-ai/lb_03_motion_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 700 Drone",
+          "src": "media/ironman-ai/lb_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 700 Drone",
+        "Hồi 1 · Lò Phản Ứng Hồ Quang (Mark 85 AI) — 2.5D",
+        "Hồi 2 · Bàn Tay Nạp Lõi Repulsor (Chính Diện AI) — 2.5D",
+        "Hồi 3 · Cú Bắn Tia Repulsor Toàn Lực (Góc Nghiêng AI) — 2.5D",
+        "Hồi 4 · Cú Tiếp Đất Siêu Anh Hùng (3-Point Landing AI) — 2.5D",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
+    {
+      "slug": "ironman",
+      "title": "Iron Man Mark 85 · Line-Art 3D",
+      "subtitle": "500 Drone · Chuẩn Line-Art (0% điểm thừa) · Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "ironman-500.json",
+      "cover": "media/ironman/cover.jpg",
+      "backplate": "media/backplates/festival_waterfront_night.jpg",
+      "droneCount": 500,
+      "durationS": 425.1,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 5,
+      "autoFit": true,
+      "synopsis": "Thiết kế theo chuẩn Line-Art + Equal Arc-Length (CV 0.09–0.14 · 0% điểm thừa): Lò Phản Ứng Hồ Quang 3D → Mặt Nạ Chiến Giáp Mark 85 uốn khối 3D → Tư Thế Bắn Tia Repulsor → Chuyến Bay Siêu Thanh (500 Drone · Đạt chuẩn Skybrush Outdoor).",
+      "badges": [
+        "500 Drone (Line-Art)",
+        "CV 0.09–0.14",
+        "0% Cụm Thừa",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Line-Art Pipeline → HDR Thực Địa (4 Cảnh)",
+          "src": "media/ironman/lb_00_lineart_pipeline_sheet.png"
+        },
+        {
+          "label": "Chính diện (X–Z)",
+          "src": "media/ironman/lb_01_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D",
+          "src": "media/ironman/lb_02_3d_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 500 Drone",
+          "src": "media/ironman/lb_04_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Lò Phản Ứng Hồ Quang (Arc Reactor) — 3D",
+        "Mặt Nạ Chiến Giáp Mark 85 — Line-Art 3D",
+        "Tư Thế Bắn Tia Repulsor — Line-Art 2.5D",
+        "Chuyến Bay Siêu Thanh — Line-Art 2.5D",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "entrepreneur",
       "title": "Nhật Ký Người Khởi Nghiệp 2.5D",
