@@ -90,10 +90,11 @@ function syncOpticsUi(){
 }
 const noelScenes=[['Cây thông',0],['Tuần lộc',12],['Bông tuyết',28]];
 const programs={
- gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 16 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
+ gallery:{title:'Sky Air Studio — Thư Viện Show & Kể Chuyện',synopsis:'Khám phá trực quan 17 tiết mục drone 2.5D/3D, kể chuyện truyền cảm hứng bằng ánh sáng và kiểm định an toàn bay Skybrush ngay trên trình duyệt.',shots:[]},
  story:{title:'Sky Air Storytelling — Kể Chuyện Bằng Ánh Sáng',synopsis:'Biến đội hình drone thật thành tác phẩm truyền cảm hứng với kịch bản lời dẫn đồng bộ, góc máy Auto-Director và nhạc nền Ambient.',shots:[]},
  sketch:{title:'Phác Thảo Nét → Đội Hình Drone (Line-Art Studio)',synopsis:'Vẽ nét đơn hoặc tự tách đường tâm ảnh để rải 400 drone chuẩn tỉ lệ đường cong, khóa đều bước nhảy và triệt tiêu điểm thừa trước khi bay.',autoFit:true,defaultSpeed:1,shots:[]},
  studio:{title:'Tạo tiết mục bằng lời',synopsis:'Chọn chủ đề Tết, Noel, từ đông sang xuân hoặc kể tên các mẫu theo thứ tự. Duyệt phương án để xem 400 điểm sáng chuyển cảnh.',shots:[]},
+ 'proposal-500':{file:'proposal-500.json',autoFit:true,defaultSpeed:3,title:'Marry Me · Lời Cầu Hôn Ánh Sáng 2.5D (500 Drone · Skybrush)',synopsis:'Show cầu hôn 500 Drone 2.5D với hoạt ảnh động sống ngay trong từng hồi: Trái Tim & Quỹ Đạo xoay ngược chiều → Đôi Tay Chạm Nhau & MARRY ME → Mở Hộp Nâng Nhẫn Kim Cương → Vũ Điệu Dưới Pháo Hoa (min 2.19 m · Đạt 100% Skybrush Outdoor).',shots:[]},
  'ironman-ai-400':{file:'ironman-ai-400.json',autoFit:true,defaultSpeed:5,title:'Iron Man AI · 4-Hồi Line-Art 2.5D (400 Drone · Skybrush)',synopsis:'Phương án tối ưu 400 Drone gom trọn 4 Hồi AI (khóa màu mắt/lõi cyan & gộp viền thoáng · step 3.3–3.6 m): Lò Phản Ứng Mark 85 → Bàn Tay Nạp Lõi → Bắn Tia Repulsor → Cú Tiếp Đất Siêu Anh Hùng (CV 0.15–0.18 · min 2.28 m · Auto Density-Aware WebGL · Đạt 100% Skybrush).',shots:[]},
  'ironman-ai':{file:'ironman-ai-700.json',autoFit:true,defaultSpeed:5,title:'Iron Man AI · 4-Hồi Line-Art 2.5D (700 Drone · Skybrush)',synopsis:'Show trình diễn liên hoàn 4 hồi 700 Drone từ 4 tác phẩm AI Line-Art (khử watermark + Skeleton 1-px + tách màu cục bộ chống lem + nổi khối 2.5D): Lò Phản Ứng Hồ Quang → Bàn Tay Nạp Lõi → Cú Bắn Tia Repulsor → Cú Tiếp Đất Siêu Anh Hùng (CV 0.13–0.17 · min 2.18m · Đạt 100% Skybrush Outdoor).',shots:[]},
  ironman:{file:'ironman-500.json',autoFit:true,defaultSpeed:5,title:'Iron Man Mark 85 · Line-Art 3D (500 Drone · Skybrush)',synopsis:'Thiết kế theo chuẩn Line-Art + Equal Arc-Length (CV 0.09–0.14 · 0% điểm thừa): Lò Phản Ứng Hồ Quang 3D → Mặt Nạ Chiến Giáp Mark 85 uốn khối 3D → Tư Thế Bắn Tia Repulsor → Chuyến Bay Siêu Thanh (500 Drone · Đạt chuẩn Skybrush Outdoor).',shots:[]},
@@ -1360,7 +1361,7 @@ function loadShow(data,shots,plan=null){
  ensureIdleLoop();
  requestAnimationFrame(()=>{syncModeUi();draw();ensureIdleLoop()});
 
- if(['ironman','entrepreneur','humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import','sketch'].includes(programKey)){
+ if(['proposal-500','ironman-ai-400','ironman-ai','ironman','entrepreneur','humanity','halloween','vietnam800','halong','gaoking','paris','tokyo','world','import','sketch'].includes(programKey)){
    runSafetyAudit(programKey!=='import'&&programKey!=='sketch');
  }
 }

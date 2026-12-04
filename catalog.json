@@ -1,7 +1,64 @@
 {
   "format": "vanhoa.catalog.v1",
-  "count": 16,
+  "count": 17,
   "shows": [
+    {
+      "slug": "proposal-500",
+      "title": "Marry Me · Lời Cầu Hôn Ánh Sáng 2.5D (500 Drone)",
+      "subtitle": "500 Drone · 4 Hồi Hoạt Ảnh Động Nội Bộ · Chuẩn Skybrush",
+      "category": "skybrush",
+      "categoryLabel": "Chuẩn Bay Skybrush",
+      "file": "proposal-500.json",
+      "cover": "media/proposal-500/cover.jpg",
+      "backplate": "media/backplates/paris_seine_night.jpg",
+      "droneCount": 500,
+      "durationS": 827.3,
+      "sceneCount": 6,
+      "skybrushSafe": true,
+      "defaultSpeed": 3,
+      "autoFit": true,
+      "synopsis": "Show cầu hôn 500 Drone 2.5D ứng dụng Zhang-Suen 1-px Skeleton + phân lớp độ sâu + hoạt ảnh động sống ngay trong từng hồi: Trái Tim & Quỹ Đạo xoay ngược chiều → Đôi Tay Vươn Chạm & Chữ MARRY ME bừng sáng → Mở Hộp Nâng Nhẫn Kim Cương & Tia Sáng → Đôi Uyên Ương Khiêu Vũ Dưới Pháo Hoa · Đạt 100% Skybrush Outdoor.",
+      "badges": [
+        "500 Drone (2.5D Động)",
+        "Hoạt Ảnh Trong Từng Hồi",
+        "Line-Art 1-px",
+        "Skybrush Outdoor"
+      ],
+      "lookbook": [
+        {
+          "label": "Ảnh AI → Skeleton → 500 Drone → HDR (4 Hồi)",
+          "src": "media/proposal-500/lb_00_proposal_500_proof.png"
+        },
+        {
+          "label": "Chứng thực hoạt ảnh động trong từng hồi (4×3)",
+          "src": "media/proposal-500/lb_01_kinematic_animation_sheet.png"
+        },
+        {
+          "label": "Chính diện 500 Drone (X–Z)",
+          "src": "media/proposal-500/lb_02_front_sheet.png"
+        },
+        {
+          "label": "Góc nghiêng 3D 500 Drone",
+          "src": "media/proposal-500/lb_03_3d_sheet.png"
+        },
+        {
+          "label": "Chuyển động & Biến hình Morph",
+          "src": "media/proposal-500/lb_04_motion_sheet.png"
+        },
+        {
+          "label": "Kiểm định Skybrush 500 Drone",
+          "src": "media/proposal-500/lb_05_skybrush_audit.png"
+        }
+      ],
+      "scenes": [
+        "Cất Cánh — Bãi bay 500 Drone",
+        "Hồi 1 · Trái Tim & Vòng Quỹ Đạo Định Mệnh (500 Drone · 2.5D Động)",
+        "Hồi 2 · Khoảnh Khắc Chạm Tay & “MARRY ME” (500 Drone · 2.5D Động)",
+        "Hồi 3 · Mở Hộp & Trao Nhẫn Kim Cương (500 Drone · 2.5D Động)",
+        "Hồi 4 · Vũ Điệu Đầu Tiên Dưới Pháo Hoa (500 Drone · 2.5D Động)",
+        "Hạ Cánh — Trở về bãi đáp an toàn"
+      ]
+    },
     {
       "slug": "ironman-ai-400",
       "title": "Iron Man AI · 4-Hồi Tối Ưu (400 Drone)",
